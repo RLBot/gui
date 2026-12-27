@@ -1,0 +1,158 @@
+name: Release binaries
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.id }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }} amd64
+    runs-on: ubuntu-latest
+    # Link against Jammy's libc and WebKitGTK, not the runner's newer libraries.
+    container: ubuntu:22.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            binary: rlbotgui
+            packages: libgtk-3-dev libwebkit2gtk-4.1-dev
+          - target: windows
+            binary: rlbotgui.exe
+            packages: gcc-mingw-w64-x86-64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl \
+            file git jq pkg-config xz-utils zstd ${{ matrix.packages }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+          cache: true
+          cache_dependency_path: frontend/pnpm-lock.yaml
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        with:
+          tool: just@1.45.0
+          fallback: none
+
+      - name: Install Wails CLI
+        run: |
+          wails=github.com/wailsapp/wails/v3
+          go install "$wails/cmd/wails3@$(go list -m -f '{{.Version}}' "$wails")"
+
+      - name: Install frontend dependencies
+        run: |
+          sha256sum go.mod go.sum frontend/pnpm-lock.yaml > dependencies.sha256
+          pnpm --dir frontend install --frozen-lockfile
+
+      - name: Build release binary
+        run: |
+          if [[ '${{ matrix.target }}' == windows ]]; then
+            # The binding generator also needs the target C compiler for diff.go.
+            export CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc
+          fi
+          just build ${{ matrix.target }}
+          test -s bin/${{ matrix.binary }}
+          go mod verify
+          sha256sum --check dependencies.sha256
+          pnpm --dir frontend exec tsc --noEmit
+
+      - name: Test Linux and check the glibc requirement
+        if: matrix.target == 'linux'
+        run: |
+          go test -tags gtk3 ./...
+          file bin/rlbotgui | grep 'ELF 64-bit.*x86-64'
+          ldd bin/rlbotgui | tee libraries.txt
+          if grep 'not found' libraries.txt; then exit 1; fi
+          # beta26 required GLIBC_2.34. Reject newer symbols even on newer runners.
+          version=$(readelf -V bin/rlbotgui | grep -oE 'GLIBC_[0-9.]+' | sort -V | tail -1)
+          echo "Highest required symbol version: $version"
+          dpkg --compare-versions "${version#GLIBC_}" le 2.34
+
+      - name: Check Windows executable and runtime DLLs
+        if: matrix.target == 'windows'
+        run: |
+          file bin/rlbotgui.exe | grep 'PE32+ executable.*x86-64'
+          x86_64-w64-mingw32-objdump -p bin/rlbotgui.exe | grep 'DLL Name:' | tee imports.txt
+          if grep -Ei 'lib(gcc|stdc\+\+|winpthread).*\.dll' imports.txt; then exit 1; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gui-${{ matrix.target }}
+          path: bin/${{ matrix.binary }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: gui-*
+          merge-multiple: true
+          path: assets
+      - name: Attach both binaries to the published release
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { readFileSync } = require('node:fs');
+            const { createHash } = require('node:crypto');
+            const { id, tag_name } = context.payload.release;
+            const params = { ...context.repo, release_id: id };
+            const { data: release } = await github.rest.repos.getRelease(params);
+            const { data: commit } = await github.rest.repos.getCommit({ ...context.repo, ref: `refs/tags/${tag_name}` });
+            if (release.draft || release.tag_name !== tag_name || commit.sha !== context.sha) {
+              throw new Error('The published release or its tag changed during the build.');
+            }
+
+            // Check both files before uploading. Never overwrite a different release asset.
+            const pending = [];
+            for (const name of ['rlbotgui', 'rlbotgui.exe']) {
+              const data = readFileSync(`assets/${name}`);
+              const digest = 'sha256:' + createHash('sha256').update(data).digest('hex');
+              const existing = release.assets.find(asset => asset.name === name);
+              if (!existing || existing.state === 'starter') {
+                pending.push({ name, data, incomplete: existing?.id });
+              } else if (existing.digest !== digest) {
+                throw new Error(`Cannot verify ${name} matches this build. Check the existing asset before retrying.`);
+              } else {
+                core.info(`${name} is already up to date.`);
+              }
+            }
+            for (const { name, data, incomplete } of pending) {
+              if (incomplete) {
+                await github.rest.repos.deleteReleaseAsset({ ...context.repo, asset_id: incomplete });
+              }
+              await github.rest.repos.uploadReleaseAsset({
+                ...params, name, data, headers: { 'content-type': 'application/octet-stream' }
+              });
+            }

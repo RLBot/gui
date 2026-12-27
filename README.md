@@ -59,8 +59,14 @@ Use `go test -tags gtk3 ./...` to run the Go tests with the same toolkit.
 
 ### Deployment
 
-- Make sure your local `master` branch is up-to-date.
-- Run `just build windows` and `just build linux`.
-- Create a new GitHub release with an appropriate name and tag
-- Attach `bin/rlbotgui.exe` and `bin/rlbotgui` binaries
-- Mark release as latest and click release!
+1. Create a GitHub release or prerelease. Use any valid Git tag for a commit that contains the [release workflow](.github/workflows/release.yml).
+2. Publish the release. Saving a draft or pushing a tag does not start the build.
+3. Check **Release binaries** in the **Actions** tab. The release is visible before the binaries are ready.
+
+GitHub Actions runs `just build linux` and `just build windows` in separate Ubuntu 22.04 containers.
+It cross-compiles the Windows binary with MinGW-w64.
+Both targets use AMD64. The Linux binary must not require glibc symbols newer than `GLIBC_2.34`.
+
+After both builds pass, the workflow attaches `rlbotgui` and `rlbotgui.exe` to the release.
+If a job fails, select **Re-run failed jobs** in Actions.
+The upload skips identical files and stops if an existing file has different contents.

@@ -2,6 +2,7 @@
   "name": "gui-frontend",
   "private": true,
   "version": "1.0.0",
+  "packageManager": "pnpm@12.11.2",
   "scripts": {
     "dev": "vite",
     "build:dev": "vite build --minify false --mode development",
