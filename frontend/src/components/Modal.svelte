@@ -1,4 +1,6 @@
 <script lang="ts">
+import type { Snippet } from "svelte";
+import { fromAction } from "svelte/attachments";
 import { portal } from "svelte-portal";
 import close from "../assets/close.svg";
 
@@ -9,11 +11,11 @@ let {
   children,
   footer,
 }: {
-  title?: string | (() => any);
+  title?: string | Snippet;
   visible?: boolean;
   closeable?: boolean;
-  children?: () => any;
-  footer?: () => any;
+  children?: Snippet;
+  footer?: Snippet;
 } = $props();
 
 let wrap: EventTarget;
@@ -38,7 +40,7 @@ function handleMouseDown(e: MouseEvent) {
   bind:this={wrap}
   onclick={handleOuter}
   onmousedown={handleMouseDown}
-  use:portal={"body"}
+  {@attach fromAction(portal, () => "body")}
 >
   <div class="modal">
     <header>

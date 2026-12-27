@@ -1,15 +1,32 @@
 <script lang="ts">
 import toast from "svelte-5-french-toast";
-import { App, RLLobbyListing } from "../../bindings/gui/index.js";
+import {
+  App,
+  type RHostServer,
+  type RLLobbyListing,
+} from "../../bindings/gui/index.js";
 import reloadIcon from "../assets/reload.svg";
-import Modal from "./Modal.svelte";
 
-let { servers = $bindable(), launcherOptionsVisible = $bindable() } = $props();
+type LobbySelection = {
+  ipAddress: string;
+  port: number;
+  map: string;
+  id?: string;
+  name?: string;
+};
+
+let {
+  servers = $bindable(),
+  launcherOptionsVisible = $bindable(),
+}: {
+  servers: RHostServer[];
+  launcherOptionsVisible: boolean;
+} = $props();
 let joiningLobbyId = $state<string | null>(null);
 let lobbies = $state<RLLobbyListing[]>([]);
 let lobbiesLoading = $state(false);
 let lobbiesError = $state<string | null>(null);
-let selectedLobby = $state<RLLobbyListing>({
+let selectedLobby = $state<LobbySelection>({
   ipAddress: "127.0.0.1",
   port: 7777,
   map: "Stadium_P",
@@ -24,14 +41,14 @@ async function loadLobbies() {
     lobbies = await App.GetRLLobbies();
     lobbies.sort((a, b) => a.secondsSinceUpdate - b.secondsSinceUpdate);
   } catch (error) {
-    lobbiesError = error?.message || String(error);
+    lobbiesError = error instanceof Error ? error.message : String(error);
   } finally {
     lobbiesLoading = false;
   }
 }
 loadLobbies();
 
-function getServerName(name: string, ipAddress: string) {
+function getServerName(name: string | undefined, ipAddress: string) {
   if (servers) {
     const server = servers.find((s) => s.ip === ipAddress);
     if (server) {
@@ -39,14 +56,10 @@ function getServerName(name: string, ipAddress: string) {
     }
   }
 
-  if (name == undefined) {
-    return ipAddress;
-  }
-
-  return name.replace(/:\d+$/, "");
+  return name?.replace(/:\d+$/, "") ?? ipAddress;
 }
 
-async function joinLobby(lobby: RLLobbyListing) {
+async function joinLobby(lobby: LobbySelection) {
   if (joiningLobbyId) return;
 
   let launcher = localStorage.getItem("MS_LAUNCHER");
@@ -60,7 +73,7 @@ async function joinLobby(lobby: RLLobbyListing) {
     return;
   }
 
-  joiningLobbyId = lobby.id;
+  joiningLobbyId = lobby.id ?? null;
   const serverAddr = `${lobby.ipAddress}:${lobby.port}`;
   const lobbyName = getServerName(lobby.name, lobby.ipAddress);
   const toastId = toast.loading(`Joining ${lobbyName}...`, {
@@ -143,12 +156,12 @@ async function joinLobby(lobby: RLLobbyListing) {
   {/if}
   <div class="inputs">
     <div style="display:flex;flex-direction:column;">
-      <label>Ip/Host</label>
-      <input bind:value={selectedLobby.ipAddress} type="text" placeholder="Host/IP">
+      <label for="rllobby-host">Ip/Host</label>
+      <input id="rllobby-host" bind:value={selectedLobby.ipAddress} type="text" placeholder="Host/IP">
     </div>
     <div style="display:flex;flex-direction:column;">
-      <label>Port</label>
-      <input bind:value={selectedLobby.port} type="number" placeholder="Port">
+      <label for="rllobby-port">Port</label>
+      <input id="rllobby-port" bind:value={selectedLobby.port} type="number" placeholder="Port">
     </div>
     <button onclick={joinLobby.bind(null, selectedLobby)}>Join</button>
   </div>

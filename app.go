@@ -78,7 +78,7 @@ func (a *App) DownloadBotpack(repo string, installPath string) (string, error) {
 	}
 
 	if downloadUrl == "" {
-		return "", fmt.Errorf("Failed to find %s in latest release for %s", fileName, repo)
+		return "", fmt.Errorf("failed to find %s in latest release for %s", fileName, repo)
 	}
 
 	err = DownloadExtractArchive(a.app.Event, downloadUrl, installPath)
@@ -246,7 +246,7 @@ func WaitForMatchReady(
 			case *flat.DisconnectSignalT:
 				conn2, err := rlbot.Connect(rlbotAddress)
 				if err != nil {
-					return fmt.Errorf("Failed to reconnect to RLBotServer at %s", rlbotAddress)
+					return fmt.Errorf("failed to reconnect to RLBotServer at %s", rlbotAddress)
 				}
 
 				conn = &conn2
@@ -266,7 +266,7 @@ func WaitForMatchReady(
 			}
 		case <-timer1.C:
 			conn.SendPacket(&flat.DisconnectSignalT{})
-			return fmt.Errorf("Timed out waiting for match load after %s", matchLoadDur)
+			return fmt.Errorf("timed out waiting for match load after %s", matchLoadDur)
 		}
 	}
 
@@ -284,11 +284,11 @@ func WaitForMatchReady(
 			case *flat.GamePacketT:
 				gamePacket = packet
 			case *flat.DisconnectSignalT:
-				return fmt.Errorf("Match was ended while waiting for it to load")
+				return fmt.Errorf("match was ended while waiting for it to load")
 			}
 		case <-timer1.C:
 			conn.SendPacket(&flat.DisconnectSignalT{})
-			return fmt.Errorf("Timed out waiting for match load after %s", matchLoadDur)
+			return fmt.Errorf("timed out waiting for match load after %s", matchLoadDur)
 		}
 	}
 
@@ -309,12 +309,12 @@ func WaitForMatchReady(
 			case *flat.GamePacketT:
 				gamePacket = packet
 			case *flat.DisconnectSignalT:
-				return fmt.Errorf("Match was ended while waiting for it to start")
+				return fmt.Errorf("match was ended while waiting for it to start")
 			}
 		case <-timer2.C:
 			conn.SendPacket(&flat.DisconnectSignalT{})
 			return fmt.Errorf(
-				"Timed out waiting for match ready after %s",
+				"timed out waiting for match ready after %s",
 				matchReadyDur,
 			)
 		}
@@ -328,7 +328,7 @@ func WaitForMatchReady(
 func StartAndWaitForMatch(rlbotAddress string, match *flat.MatchConfigurationT) error {
 	conn, err := rlbot.Connect(rlbotAddress)
 	if err != nil {
-		return fmt.Errorf("Failed to reconnect to RLBotServer at %s", rlbotAddress)
+		return fmt.Errorf("failed to reconnect to RLBotServer at %s", rlbotAddress)
 	}
 
 	// Rely on RLBotServer closing this connection when the new match starts

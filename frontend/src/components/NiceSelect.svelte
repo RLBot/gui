@@ -1,5 +1,7 @@
 <script lang="ts">
+const selectId = $props.id();
 let {
+  id = selectId,
   value = $bindable(),
   options = {},
   placeholder = "",
@@ -18,8 +20,8 @@ $effect(() => {
 });
 </script>
 
-<label class="select" for="slct">
-  <select id="slct" bind:value onchange={on_change} required>
+<label class="select" for={id}>
+  <select {id} bind:value onchange={(event) => on_change(event)} required>
     <option value="" disabled selected>{placeholder}</option>
     {#each options_entries as option}
       <option value={option[1]}>{option[0]}</option>

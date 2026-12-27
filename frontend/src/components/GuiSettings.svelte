@@ -12,8 +12,9 @@ let { visible = $bindable(false) } = $props();
 <Modal bind:visible title="GUI Settings">
   <div class="inner">
 
-    <label>Theme</label>
+    <label for="gui-theme">Theme</label>
     <NiceSelect
+      id="gui-theme"
       bind:value={$currentTheme}
       options={Object.fromEntries(
         Object.keys(THEMES).map(k => [k, k])
@@ -33,8 +34,5 @@ let { visible = $bindable(false) } = $props();
     justify-content: center;
     flex-direction: column;
     height: 100%;
-  }
-  h3 {
-    padding: 5rem;
   }
 </style>

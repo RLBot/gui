@@ -1,23 +1,23 @@
 <script lang="ts">
+import type { Snippet } from "svelte";
 import Modal from "./Modal.svelte";
 
 let {
   title = "Modal",
   children,
 }: {
-  title?: string | (() => any);
-  children?: () => any;
+  title?: string | Snippet;
+  children?: Snippet;
 } = $props();
 
 function createOneshot<T>(): {
   sender: (value: T) => void;
   recver: Promise<T>;
 } {
-  let resolve: (value: T) => void;
-  const promise = new Promise((res, rej) => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
     resolve = res;
   });
-  // @ts-ignore
   return { sender: resolve, recver: promise };
 }
 

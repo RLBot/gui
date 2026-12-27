@@ -1,18 +1,18 @@
 <script lang="ts">
 import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
+import { Browser } from "@wailsio/runtime";
 import { flip } from "svelte/animate";
+import { fromAction } from "svelte/attachments";
 import { fade } from "svelte/transition";
-import type { DraggablePlayer } from "../..";
 import { BotInfo, HumanInfo, PsyonixBotInfo } from "../../../bindings/gui";
+import type { DraggablePlayer } from "../..";
+import cannotAutoRunIcon from "../../assets/cannot_play.svg";
 import closeIcon from "../../assets/close.svg";
 import duplicateIcon from "../../assets/duplicate.svg";
 import editIcon from "../../assets/edit.svg";
-import cannotAutoRunIcon from "../../assets/cannot_play.svg";
-import defaultIcon from "../../assets/rlbot_mono.png";
-
-import PlayerOverridesModal from "./PlayerOverridesModal.svelte";
-import { Browser } from "@wailsio/runtime";
 import warningIcon from "../../assets/exclamation-triangle-fill.svg";
+import defaultIcon from "../../assets/rlbot_mono.png";
+import PlayerOverridesModal from "./PlayerOverridesModal.svelte";
 
 let {
   team,
@@ -94,7 +94,6 @@ function hasOverrides(d: DraggablePlayer): boolean {
     d.overrides.loadout != null
   );
 }
-
 </script>
 
 <div class="teamBotList">
@@ -112,25 +111,25 @@ function hasOverrides(d: DraggablePlayer): boolean {
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     {#each items as bot, i (bot.id)}
-      {@const warningText = botAgentIdWarning(bot)}
+      {const warningText = $derived(botAgentIdWarning(bot))}
 
       <div
         class="botContainer"
-        use:droppable={{
+        {@attach fromAction(droppable<string>, () => ({
           container: `${team}_${i}`,
           callbacks: { onDrop },
-        }}
+        }))}
         animate:flip={{ duration: 100 }}
         in:fade={{ duration: 100 }}
         out:fade={{ duration: 100 }}
       >
         <div
           class="bot blurred"
-          use:draggable={{
+          {@attach fromAction(draggable, () => ({
             container: team,
             dragData: bot.id,
             interactive: ["button"],
-          }}
+          }))}
           onclick={e => e.stopPropagation()}
         >
           <img
@@ -146,7 +145,7 @@ function hasOverrides(d: DraggablePlayer): boolean {
             <span class="unique-bot-identifier">({bot.uniquePathSegment})</span>
           {/if}
           {#if warningText}
-          <a href="javascript:" onclick={() => {Browser.OpenURL("https://wiki.rlbot.org/v5/botmaking/config-files/#bot-script-config-files")}} target="_blank">
+          <a href="https://wiki.rlbot.org/v5/botmaking/config-files/#bot-script-config-files" onclick={(event) => { event.preventDefault(); Browser.OpenURL(event.currentTarget.href); }} target="_blank">
             <img src={warningIcon} class="duplicate-agent-icon" alt={warningText} title={warningText} />
           </a>
           {/if}
@@ -170,10 +169,10 @@ function hasOverrides(d: DraggablePlayer): boolean {
         </div>
       </div>
     {/each}
-    <div class="emptyDroppable" use:droppable={{
+    <div class="emptyDroppable" {@attach fromAction(droppable<string>, () => ({
       container: `${team}_${items.length}`,
       callbacks: { onDrop }
-    }}></div>
+    }))}></div>
   </div>
 </div>
 
@@ -237,7 +236,6 @@ function hasOverrides(d: DraggablePlayer): boolean {
   .bot img {
     height: 2rem;
     width: auto;
-    user-drag: none;
     -webkit-user-drag: none;
   }
   .bot:not(:hover) :is(.duplicate, .edit) {

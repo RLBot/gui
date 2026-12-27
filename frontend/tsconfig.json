@@ -14,5 +14,6 @@
     "checkJs": true,
     "outDir": "ts-dist" // shall never be written to
   },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "include": ["src"]
 }

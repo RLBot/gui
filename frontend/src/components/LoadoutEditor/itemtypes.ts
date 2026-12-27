@@ -3,7 +3,7 @@ import type { TeamLoadoutConfig, TeamPaintConfig } from "../../../bindings/gui";
 export interface ItemType {
   name: string;
   category: string;
-  itemKey: keyof TeamLoadoutConfig;
+  itemKey: Exclude<keyof TeamLoadoutConfig, "paint">;
   paintKey: keyof TeamPaintConfig | null;
 }
 

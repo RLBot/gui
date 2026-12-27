@@ -1,4 +1,4 @@
-import "./global.css";
+import SuperJSON from "superjson";
 import { mount } from "svelte";
 import {
   BotInfo,
@@ -8,7 +8,6 @@ import {
   PsyonixBotInfo,
 } from "../bindings/gui";
 import App from "./App.svelte";
-import SuperJSON from "superjson";
 
 SuperJSON.registerClass(BotInfo);
 SuperJSON.registerClass(PsyonixBotInfo);
@@ -22,7 +21,7 @@ const app = mount(App, {
   // },
 });
 
-export function parseJSON(item: string | null): any | null {
+export function parseJSON<T>(item: string | null): T | null {
   if (item === null) {
     return null;
   }
@@ -35,13 +34,13 @@ export function parseJSON(item: string | null): any | null {
   }
 }
 
-export function parseSuperJSON(item: string | null): any | null {
+export function parseSuperJSON<T>(item: string | null): T | null {
   if (item === null) {
     return null;
   }
 
   try {
-    return SuperJSON.parse(item);
+    return SuperJSON.parse<T>(item);
   } catch (e) {
     console.warn("SuperJSON Parse error", e);
     return null;

@@ -5,8 +5,8 @@ import AlarmIcon from "../assets/alarm.svg";
 import CalendarPlusIcon from "../assets/calendar-plus.svg";
 import GeoIcon from "../assets/geo.svg";
 import InfoIcon from "../assets/info_icon.svg";
-import Modal from "./Modal.svelte";
 import RLBotMono from "../assets/rlbot_mono.png";
+import Modal from "./Modal.svelte";
 
 let {
   visible = $bindable(false),
@@ -32,7 +32,15 @@ onMount(() => {
   }, timeToFirstUpdate);
 });
 
-function dateTimeCheck(today: Date, event: any) {
+type CalendarEvent = {
+  summary: string;
+  location: string;
+  description?: string;
+  start: { dateTime: string };
+  recurrence?: string[];
+};
+
+function dateTimeCheck(today: Date, event: CalendarEvent): [string, Date] {
   const name = event.summary;
   const start = event.start.dateTime;
   const newDate = new Date(start);
@@ -41,9 +49,9 @@ function dateTimeCheck(today: Date, event: any) {
     try {
       const recurrence = event.recurrence[0].split(";");
       const recType = recurrence[0].split("=")[1];
-      const interval = recurrence[2].split("=")[1];
+      const interval = Number(recurrence[2].split("=")[1]);
       const endDateType = recurrence[2].split("=")[0];
-      const endDateRaw = recurrence[2].split("=")[1];
+      const endDateRaw = Number(recurrence[2].split("=")[1]);
 
       let endDate = new Date(newDate);
       if (endDateType === "COUNT") {
@@ -125,7 +133,7 @@ async function fetchEvents() {
     time: string;
     date: Date;
     moreInfo: string;
-    logo: string;
+    logo: string | null;
   }[] = [];
 
   // compute dates and times
@@ -145,7 +153,7 @@ async function fetchEvents() {
     const moreInfo =
       logoSplit.length > 0 && logoSplit[0].includes('href="')
         ? logoSplit[0].replace("\n", "").split('href="')[1].split('"')[0]
-        : event.description;
+        : (event.description ?? "");
 
     events.push({
       name,
@@ -158,10 +166,7 @@ async function fetchEvents() {
   }
 
   // sort community events by start time
-  events.sort((a, b) => {
-    // @ts-ignore
-    return a.date - b.date;
-  });
+  events.sort((a, b) => a.date.getTime() - b.date.getTime());
 
   return events;
 }
@@ -177,8 +182,8 @@ async function fetchEvents() {
     {:else}
       <div class="events">
         {#each events as event}
-          {@const remainingTimeInMs = event.date.getTime() - now.getTime()}
-          {@const timeUntil = formatFromNow(Math.abs(remainingTimeInMs))}
+          {const remainingTimeInMs = $derived(event.date.getTime() - now.getTime())}
+          {const timeUntil = $derived(formatFromNow(Math.abs(remainingTimeInMs)))}
           <div class="event">
             <div class="logo-wrap">
               <img class={"event-logo" + (!event.logo ? " lowbright" : "")} src={event.logo || RLBotMono} alt="Event logo"/>

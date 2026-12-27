@@ -10,6 +10,12 @@
         "config_path": "frontend/biome.json",
         "require_config_file": true
       }
+    },
+    "gopls": {
+      "initialization_options": {
+        // Linux builds use GTK 3 (see build/linux/Taskfile.yml).
+        "build.buildFlags": ["-tags=gtk3"]
+      }
     }
   },
   "code_actions_on_format": {

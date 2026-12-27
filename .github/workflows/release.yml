@@ -79,7 +79,7 @@ jobs:
           test -s bin/${{ matrix.binary }}
           go mod verify
           sha256sum --check dependencies.sha256
-          pnpm --dir frontend exec tsc --noEmit
+          pnpm --dir frontend exec tsc --noEmit --runExternalCode
 
       - name: Test Linux and check the glibc requirement
         if: matrix.target == 'linux'

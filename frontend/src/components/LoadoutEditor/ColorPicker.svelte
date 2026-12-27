@@ -16,7 +16,7 @@ let {
 let pickedColor = $derived(getColorStyle(value));
 
 const ROWS = 7;
-const COLUMNS = team ? 10 : 15;
+const COLUMNS = $derived(team ? 10 : 15);
 
 function getColorStyle(colorID: number) {
   const colors = team ? COLORS[team] : COLORS.secondary;
@@ -28,13 +28,16 @@ function pickedItemClass(colorID: number) {
   return value === colorID ? "selected-color" : "";
 }
 
-const COLOR_IDS: number[][] = [];
-for (let i = 0; i < ROWS; i++) {
-  COLOR_IDS.push([]);
-  for (let j = 0; j < COLUMNS; j++) {
-    COLOR_IDS[i].push(i * COLUMNS + j);
+const COLOR_IDS: number[][] = $derived.by(() => {
+  const colorIds: number[][] = [];
+  for (let i = 0; i < ROWS; i++) {
+    colorIds.push([]);
+    for (let j = 0; j < COLUMNS; j++) {
+      colorIds[i].push(i * COLUMNS + j);
+    }
   }
-}
+  return colorIds;
+});
 
 function handleClick(id: number) {
   value = id;

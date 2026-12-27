@@ -2,22 +2,23 @@
 import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
 import { Browser } from "@wailsio/runtime";
 import SuperJSON from "superjson";
-import toast from "svelte-5-french-toast";
 import { flip } from "svelte/animate";
-import { App, BotInfo, HumanInfo, PsyonixBotInfo } from "../../bindings/gui";
+import { fromAction } from "svelte/attachments";
+import toast from "svelte-5-french-toast";
+import { App, BotInfo, HumanInfo } from "../../bindings/gui";
+import warningIcon from "../assets/exclamation-triangle-fill.svg";
 import infoIcon from "../assets/info_icon.svg";
 import defaultIcon from "../assets/rlbot_mono.png";
-import warningIcon from "../assets/exclamation-triangle-fill.svg";
 import starIcon from "../assets/star.svg";
 import filledStarIcon from "../assets/starFilled.svg";
 import { BASE_PLAYERS } from "../base-players";
 import {
-  parseJSON,
   type DraggablePlayer,
+  parseJSON,
   type ToggleableScript,
 } from "../index";
-import LoadoutEditor from "./LoadoutEditor/Main.svelte";
 import { getAndParseItems } from "./LoadoutEditor/items";
+import LoadoutEditor from "./LoadoutEditor/Main.svelte";
 import Modal from "./Modal.svelte";
 import Switch from "./Switch.svelte";
 
@@ -266,14 +267,14 @@ async function handleBotInfoClick(bot: DraggablePlayer) {
           selectedAgent = [
             refreshed,
             refreshed.config?.settings?.name ?? bot.displayName,
-            (refreshed as any).icon ?? bot.icon,
+            refreshed.icon ?? bot.icon,
           ];
           showInfoModal = true;
           return;
         }
       }
     } catch (err) {
-      toast.error("Failed to get latest bot info: " + err, { duration: 10000 });
+      toast.error(`Failed to get latest bot info: ${err}`, { duration: 10000 });
     }
 
     selectedAgent = [bot.info, bot.displayName, bot.icon];
@@ -289,14 +290,14 @@ async function handleScriptInfoClick(script: ToggleableScript) {
         selectedAgent = [
           refreshed,
           refreshed.config?.settings?.name ?? script.displayName,
-          (refreshed as any).icon ?? script.icon,
+          refreshed.icon ?? script.icon,
         ];
         showInfoModal = true;
         return;
       }
     }
   } catch (err) {
-    toast.error("Failed to get latest script info: " + err, {
+    toast.error(`Failed to get latest script info: ${err}`, {
       duration: 10000,
     });
   }
@@ -322,7 +323,7 @@ function EditSelectedBotLoadout() {
 function ShowSelectedBotFiles() {
   if (selectedAgent) {
     App.ShowPathInExplorer(selectedAgent[0].tomlPath).catch((err) => {
-      toast.error("" + err, { duration: 10000 });
+      toast.error(`${err}`, { duration: 10000 });
     });
   }
 }
@@ -346,7 +347,7 @@ function SelectedToggleFavorite() {
       {#each tagGroup as tag}
         <button
           onclick={() => handleTagClick(tag)}
-          class:selected={tag === Category.All ? selectedTags.every(t => t == null) : selectedTags[0] === tag}
+          class={{ selected: tag === Category.All ? selectedTags.every(t => t == null) : selectedTags[0] === tag }}
         >
           {tag}
         </button>
@@ -361,7 +362,7 @@ function SelectedToggleFavorite() {
     {#each subCategories[selectedTags[0]] as tag}
       <button
         onclick={() => handleSubTagClick(tag)}
-        class:selected={selectedTags[1] === tag}
+        class={{ selected: selectedTags[1] === tag }}
       >
         {tag}
       </button>
@@ -372,18 +373,18 @@ function SelectedToggleFavorite() {
 
 <div
   class="bots"
-  use:droppable={{ container: "botlist", callbacks: { onDrop: onPlayerDrop } }}
+  {@attach fromAction(droppable<string>, () => ({ container: "botlist", callbacks: { onDrop: onPlayerDrop } }))}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   {#each filteredBots as bot (bot.id)}
     <div
       class="bot blurred"
-      use:draggable={{
+      {@attach fromAction(draggable, () => ({
         container: "botlist",
         dragData: SuperJSON.stringify(bot),
         interactive: [".info-button"]
-      }}
+      }))}
       animate:flip={{ duration: flipDurationMs }}
       onclick={() => handleBotClick(bot)}
     >
@@ -423,7 +424,7 @@ function SelectedToggleFavorite() {
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   {#each filteredScripts as script (script.id)}
-    {@const warningText = scriptDuplicateAgentIdWarning(script)}
+    {const warningText = $derived(scriptDuplicateAgentIdWarning(script))}
 
     <div class="bot blurred" animate:flip={{ duration: flipDurationMs }} onclick={() => toggleScript(script.info.config.settings.agentId)}>
       <Switch
@@ -445,7 +446,7 @@ function SelectedToggleFavorite() {
         <span class="unique-bot-identifier">({script.uniquePathSegment})</span>
       {/if}
       {#if warningText && enabledScripts[script.info.config.settings.agentId]}
-        <a href="javascript:" onclick={() => {Browser.OpenURL("https://wiki.rlbot.org/v5/botmaking/config-files/#bot-script-config-files")}} target="_blank">
+        <a href="https://wiki.rlbot.org/v5/botmaking/config-files/#bot-script-config-files" onclick={(event) => { event.preventDefault(); Browser.OpenURL(event.currentTarget.href); }} target="_blank">
           <img src={warningIcon} class="duplicate-agent-icon" alt={warningText} title={warningText} />
         </a>
       {/if}
@@ -464,7 +465,7 @@ function SelectedToggleFavorite() {
 
 {#snippet botInfoTitle()}
 {#if selectedAgent}
-  {@const isFavorite = favorites.includes(selectedAgent[0].tomlPath)}
+  {const isFavorite = $derived(favorites.includes(selectedAgent[0].tomlPath))}
   <span id="bot-info-title">
     {selectedAgent[1]}
     <input
@@ -605,7 +606,6 @@ function SelectedToggleFavorite() {
   .bot img {
     height: 2rem;
     width: auto;
-    /*user-drag: none;*/
     -webkit-user-drag: none;
   }
   .info-button {

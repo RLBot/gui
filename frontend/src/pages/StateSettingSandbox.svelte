@@ -848,7 +848,7 @@ function handleRenderToggle(agent: RenderAgent, e: Event) {
             />
             <button onclick={executeCommand}>Execute</button>
           </div>
-          <p class="cmd-hint">See <a href="#" onclick={() => { Browser.OpenURL('https://wiki.rlbot.org/v5/framework/console-commands/'); }}>available console commands</a></p>
+          <p class="cmd-hint">See <a href="https://wiki.rlbot.org/v5/framework/console-commands/" onclick={(event) => { event.preventDefault(); Browser.OpenURL(event.currentTarget.href); }} target="_blank" rel="noopener noreferrer">available console commands</a></p>
         </div>
 
         <div class="control-section">
@@ -858,9 +858,9 @@ function handleRenderToggle(agent: RenderAgent, e: Event) {
               <p class="disabled-hint">Rendering is globally disabled</p>
             {/if}
             {#each matchConfig.agents as agent}
-              {@const key = `${agent.is_bot ? "bot" : "script"}-${agent.index}`}
+              {const key = $derived(`${agent.is_bot ? "bot" : "script"}-${agent.index}`)}
               <div class="checkbox-row">
-                <label class:disabled-label={renderingDisabled}>
+                <label class={{ "disabled-label": renderingDisabled }}>
                   <input
                     type="checkbox"
                     checked={renderStatuses.get(key) ?? false}

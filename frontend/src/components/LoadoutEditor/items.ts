@@ -1,5 +1,4 @@
-//@ts-ignore
-import ItemsCsv from "../../assets/items.csv";
+import ItemsCsv from "../../assets/items.csv?url";
 import { ITEM_TYPES } from "./itemtypes";
 
 export interface CsvItem {
