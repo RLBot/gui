@@ -334,7 +334,7 @@ async function updateScripts() {
     return {
       id: crypto.randomUUID(),
       displayName: x.config.settings.name,
-      icon: x.config.settings.logoFile,
+      icon: x.icon,
       info: x,
       tags: x.config.details.tags,
       uniquePathSegment,
@@ -396,7 +396,7 @@ async function getLatestScriptInfo(tomlPath: string): Promise<BotInfo | null> {
       const newAgentId = found.config.settings.agentId;
 
       scripts[index].displayName = found.config.settings.name;
-      scripts[index].icon = found.config.settings.logoFile;
+      scripts[index].icon = found.icon;
       scripts[index].info = found;
       scripts[index].tags = found.config.details.tags;
 

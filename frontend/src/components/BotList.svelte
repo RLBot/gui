@@ -12,6 +12,7 @@ import defaultIcon from "../assets/rlbot_mono.png";
 import starIcon from "../assets/star.svg";
 import filledStarIcon from "../assets/starFilled.svg";
 import { BASE_PLAYERS } from "../base-players";
+import { iconThumbnailUrl } from "../icon-url";
 import {
   type DraggablePlayer,
   parseJSON,
@@ -389,8 +390,9 @@ function SelectedToggleFavorite() {
       onclick={() => handleBotClick(bot)}
     >
       <img
-        src={bot.icon || defaultIcon}
+        src={iconThumbnailUrl(bot.icon) || defaultIcon}
         alt="icon"
+        loading="lazy"
         style={ /* Fix light and dark theme for default icon */
           (!bot.icon || bot.info instanceof HumanInfo)
           ? "filter: brightness(var(--icon-brightness))" : ""
@@ -434,8 +436,9 @@ function SelectedToggleFavorite() {
         onchange={() => toggleScript(script.info.config.settings.agentId)}
       />
       <img
-        src={script.icon || defaultIcon}
+        src={iconThumbnailUrl(script.icon) || defaultIcon}
         alt="icon"
+        loading="lazy"
         style={ /* Fix light and dark theme for default icon */
           (!script.icon)
           ? "filter: brightness(var(--icon-brightness))" : ""

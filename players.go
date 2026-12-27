@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -14,7 +13,6 @@ import (
 
 	"github.com/BurntSushi/toml"
 	"github.com/RLBot/go-interface/flat"
-	"github.com/wailsapp/mimetype"
 )
 
 type PlayerJs struct {
@@ -515,18 +513,14 @@ func (a *App) GetBots(paths []string) []BotInfo {
 			logo_file = filepath.Join(conf.Settings.RootDir, conf.Settings.LogoFile)
 		}
 
-		// Read logo file and convert it to data url so the frontend can use it
-		var icon string
-		logo_data, err := os.ReadFile(logo_file)
+		// Register the logo file so the frontend can load it on demand
+		icon, err := a.icons.register(logo_file)
 		if err != nil {
+			icon = ""
 			// only warn if the logo file was explicitly set
 			if conf.Settings.LogoFile != "" {
 				println("WARN: failed to read logo file at " + conf.Settings.LogoFile + " for " + conf.Settings.Name)
 			}
-		} else {
-			mtype := mimetype.Detect(logo_data)
-			b64data := base64.StdEncoding.EncodeToString(logo_data)
-			icon = "data:" + mtype.String() + ";base64," + b64data
 		}
 
 		var loadout *LoadoutConfig = nil

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/base64"
 	"log"
 	"os"
 	"path/filepath"
@@ -10,7 +9,6 @@ import (
 
 	"github.com/BurntSushi/toml"
 	"github.com/RLBot/go-interface/flat"
-	"github.com/wailsapp/mimetype"
 )
 
 func (botInfo BotInfo) ToScriptConfig() *flat.ScriptConfigurationT {
@@ -81,22 +79,20 @@ func (a *App) GetScripts(paths []string) []BotInfo {
 			logo_file = filepath.Join(conf.Settings.RootDir, conf.Settings.LogoFile)
 		}
 
-		// Read logo file and convert it to data url so the frontend can use it
-		logo_data, err := os.ReadFile(logo_file)
+		// Register the logo file so the frontend can load it on demand
+		icon, err := a.icons.register(logo_file)
 		if err != nil {
+			icon = ""
 			// only warn if the logo file was explicitly set
 			if conf.Settings.LogoFile != "" {
 				println("WARN: failed to read logo file at " + conf.Settings.LogoFile + " for " + conf.Settings.Name)
 			}
-		} else {
-			mtype := mimetype.Detect(logo_data)
-			b64data := base64.StdEncoding.EncodeToString(logo_data)
-			conf.Settings.LogoFile = "data:" + mtype.String() + ";base64," + b64data
 		}
 
 		infos = append(infos, BotInfo{
 			Config:   conf,
 			TomlPath: potentialConfigPath,
+			Icon:     icon,
 		})
 	}
 

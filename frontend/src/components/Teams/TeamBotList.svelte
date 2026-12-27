@@ -6,6 +6,7 @@ import { fromAction } from "svelte/attachments";
 import { fade } from "svelte/transition";
 import { BotInfo, HumanInfo, PsyonixBotInfo } from "../../../bindings/gui";
 import type { DraggablePlayer } from "../..";
+import { iconThumbnailUrl } from "../../icon-url";
 import cannotAutoRunIcon from "../../assets/cannot_play.svg";
 import closeIcon from "../../assets/close.svg";
 import duplicateIcon from "../../assets/duplicate.svg";
@@ -133,8 +134,9 @@ function hasOverrides(d: DraggablePlayer): boolean {
           onclick={e => e.stopPropagation()}
         >
           <img
-            src={bot.icon || defaultIcon}
+            src={iconThumbnailUrl(bot.icon) || defaultIcon}
             alt="icon"
+            loading="lazy"
             style={ /* Fix light and dark theme for default icon */
               (!bot.icon || bot.info instanceof HumanInfo)
               ? "filter: brightness(var(--icon-brightness))" : ""

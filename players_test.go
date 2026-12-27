@@ -120,7 +120,7 @@ func TestAgentLoadersSkipInvalidEnvironment(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			app := &App{}
+			app := NewApp()
 			var infos []BotInfo
 			if kind == "bot" {
 				infos = app.GetBots([]string{directory})
