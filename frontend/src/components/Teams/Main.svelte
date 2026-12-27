@@ -31,7 +31,7 @@ function toggleTeam(team: "blue" | "orange") {
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="teams">
-    <div class="team box blurred blue" onclick={() => toggleTeam('blue')} class:selected={selectedTeam === 'blue'}>
+    <div class={{ "team box blurred blue": true, selected: selectedTeam === 'blue' }} onclick={() => toggleTeam('blue')}>
         <header class="blue">
             <h3>Blue team</h3>
             <div style="flex: 1;"></div>
@@ -39,7 +39,7 @@ function toggleTeam(team: "blue" | "orange") {
         </header>
         <TeamBotList team="blue" onDrop={onPlayerDrop} bind:items={bluePlayers} bind:globalAutoStart {duplicateAgentIds} />
     </div>
-    <div class="team box blurred orange" onclick={() => toggleTeam('orange')} class:selected={selectedTeam === 'orange'}>
+    <div class={{ "team box blurred orange": true, selected: selectedTeam === 'orange' }} onclick={() => toggleTeam('orange')}>
         <header class="orange">
             <h3>Orange team</h3>
             <div style="flex: 1;"></div>

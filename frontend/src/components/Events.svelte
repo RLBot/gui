@@ -182,8 +182,8 @@ async function fetchEvents() {
     {:else}
       <div class="events">
         {#each events as event}
-          {@const remainingTimeInMs = event.date.getTime() - now.getTime()}
-          {@const timeUntil = formatFromNow(Math.abs(remainingTimeInMs))}
+          {const remainingTimeInMs = $derived(event.date.getTime() - now.getTime())}
+          {const timeUntil = $derived(formatFromNow(Math.abs(remainingTimeInMs)))}
           <div class="event">
             <div class="logo-wrap">
               <img class={"event-logo" + (!event.logo ? " lowbright" : "")} src={event.logo || RLBotMono} alt="Event logo"/>

@@ -346,7 +346,7 @@ function SelectedToggleFavorite() {
       {#each tagGroup as tag}
         <button
           onclick={() => handleTagClick(tag)}
-          class:selected={tag === Category.All ? selectedTags.every(t => t == null) : selectedTags[0] === tag}
+          class={{ selected: tag === Category.All ? selectedTags.every(t => t == null) : selectedTags[0] === tag }}
         >
           {tag}
         </button>
@@ -361,7 +361,7 @@ function SelectedToggleFavorite() {
     {#each subCategories[selectedTags[0]] as tag}
       <button
         onclick={() => handleSubTagClick(tag)}
-        class:selected={selectedTags[1] === tag}
+        class={{ selected: selectedTags[1] === tag }}
       >
         {tag}
       </button>
@@ -423,7 +423,7 @@ function SelectedToggleFavorite() {
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   {#each filteredScripts as script (script.id)}
-    {@const warningText = scriptDuplicateAgentIdWarning(script)}
+    {const warningText = $derived(scriptDuplicateAgentIdWarning(script))}
 
     <div class="bot blurred" animate:flip={{ duration: flipDurationMs }} onclick={() => toggleScript(script.info.config.settings.agentId)}>
       <Switch
@@ -464,7 +464,7 @@ function SelectedToggleFavorite() {
 
 {#snippet botInfoTitle()}
 {#if selectedAgent}
-  {@const isFavorite = favorites.includes(selectedAgent[0].tomlPath)}
+  {const isFavorite = $derived(favorites.includes(selectedAgent[0].tomlPath))}
   <span id="bot-info-title">
     {selectedAgent[1]}
     <input

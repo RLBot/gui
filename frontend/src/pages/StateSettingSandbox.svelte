@@ -858,9 +858,9 @@ function handleRenderToggle(agent: RenderAgent, e: Event) {
               <p class="disabled-hint">Rendering is globally disabled</p>
             {/if}
             {#each matchConfig.agents as agent}
-              {@const key = `${agent.is_bot ? "bot" : "script"}-${agent.index}`}
+              {const key = $derived(`${agent.is_bot ? "bot" : "script"}-${agent.index}`)}
               <div class="checkbox-row">
-                <label class:disabled-label={renderingDisabled}>
+                <label class={{ "disabled-label": renderingDisabled }}>
                   <input
                     type="checkbox"
                     checked={renderStatuses.get(key) ?? false}

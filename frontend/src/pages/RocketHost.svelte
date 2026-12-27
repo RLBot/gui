@@ -283,7 +283,7 @@ function startRHostMatch() {
         <div class="tag-buttons" role="group" aria-label="Filter bots">
           <div class="tag-group">
             <button
-              class:selected={selectedTag === null && !favoritesOnly}
+              class={{ selected: selectedTag === null && !favoritesOnly }}
               aria-pressed={selectedTag === null && !favoritesOnly}
               onclick={() => { selectedTag = null; favoritesOnly = false; }}
             >All</button>
@@ -291,7 +291,7 @@ function startRHostMatch() {
           <div class="tag-group">
             {#each availableTags as tag (tag)}
               <button
-                class:selected={selectedTag === tag}
+                class={{ selected: selectedTag === tag }}
                 aria-pressed={selectedTag === tag}
                 onclick={() => { selectedTag = selectedTag === tag ? null : tag; }}
               >{tag}</button>
@@ -299,7 +299,7 @@ function startRHostMatch() {
           </div>
           <div class="tag-group">
             <button
-              class:selected={favoritesOnly}
+              class={{ selected: favoritesOnly }}
               aria-pressed={favoritesOnly}
               onclick={() => { favoritesOnly = !favoritesOnly; }}
             >Favorites</button>
@@ -321,8 +321,7 @@ function startRHostMatch() {
               animate:flip={{ duration: flipDurationMs }}
             >
               <img
-                class="bot-logo"
-                class:default-logo={isDefaultRocketHostLogo(bot.name)}
+                class={{ "bot-logo": true, "default-logo": isDefaultRocketHostLogo(bot.name) }}
                 src={rocketHostLogo(bot.name)}
                 alt=""
               />
@@ -354,8 +353,7 @@ function startRHostMatch() {
               use:droppable={{ container: `${containerName}_${i}`, callbacks: { onDrop } }}
             >
               <img
-                class="bot-logo"
-                class:default-logo={isDefaultRocketHostLogo(bot)}
+                class={{ "bot-logo": true, "default-logo": isDefaultRocketHostLogo(bot) }}
                 src={rocketHostLogo(bot)}
                 alt=""
               />
@@ -426,7 +424,7 @@ function startRHostMatch() {
   <span class="bot-info-title">
     {selectedBot?.display_name || selectedBot?.name || "Bot details"}
     {#if selectedBot}
-      {@const isFavorite = favorites.includes(selectedBot.name)}
+      {const isFavorite = $derived(favorites.includes(selectedBot.name))}
       <button
         class="favorite-button"
         aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
@@ -441,7 +439,7 @@ function startRHostMatch() {
 
 <Modal title={botInfoTitle} bind:visible={showBotInfo}>
   {#if selectedBot}
-    {@const url = sourceURL(selectedBot.source_link)}
+    {const url = $derived(sourceURL(selectedBot.source_link))}
     <div class="bot-info-layout">
       <div class="bot-info">
       <p><b>Developers:</b> {selectedBot.developer}</p>
@@ -469,8 +467,7 @@ function startRHostMatch() {
       {/if}
       </div>
       <img
-        class="bot-info-logo"
-        class:default-logo={isDefaultRocketHostLogo(selectedBot.name)}
+        class={{ "bot-info-logo": true, "default-logo": isDefaultRocketHostLogo(selectedBot.name) }}
         src={rocketHostLogo(selectedBot.name)}
         alt={`${selectedBot.display_name || selectedBot.name} logo`}
       />
@@ -675,23 +672,6 @@ function startRHostMatch() {
   .botEntry select {
     margin: 0px;
     margin-right: .6rem;
-  }
-  button.addToTeam {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0px;
-    padding: 0.1rem;
-    border-radius: 50%;
-    margin: 0px 0.2rem;
-    height: 2rem;
-    width: 2rem;
-  }
-  button.addToTeam.blue {
-    background-color: #026df9aa;
-  }
-  button.addToTeam.orange {
-    background-color: #f95402cc;
   }
   .teams {
     display: flex;
