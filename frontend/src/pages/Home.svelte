@@ -7,6 +7,7 @@ import toast from "svelte-5-french-toast";
 import {
   DebugRendering,
   ExistingMatchBehavior,
+  MutatorSettingsT,
   PerformanceMonitor,
 } from "../../bindings/github.com/RLBot/go-interface/flat/models.js";
 import {
@@ -429,19 +430,19 @@ $effect(() => {
 });
 
 let extraOptions: ExtraOptions = $state({
+  ...new ExtraOptions(),
   existingMatchBehavior: ExistingMatchBehavior.ExistingMatchBehaviorRestart,
   enableRendering: DebugRendering.DebugRenderingOffByDefault,
   performanceMonitor: PerformanceMonitor.PerformanceMonitorShowWhenSuboptimal,
   enableStateSetting: true,
   autoStartAgents: true,
   waitForAgents: true,
-  // rest are fine with being nullish
-  ...(parseJSON(localStorage.getItem("MS_EXTRAOPTIONS")) || {}),
+  ...parseJSON<Partial<ExtraOptions>>(localStorage.getItem("MS_EXTRAOPTIONS")),
 });
 $effect(() => {
   localStorage.setItem("MS_EXTRAOPTIONS", JSON.stringify(extraOptions));
 });
-let mutatorSettings = $state(
+let mutatorSettings: Record<string, number> = $state(
   parseJSON(localStorage.getItem("MS_MUTATORS")) || {},
 );
 $effect(() => {
@@ -501,7 +502,7 @@ async function onMatchStart(randomizeMap: boolean) {
     orangePlayers: orangePlayers.map(draggablePlayerToPlayerJs),
     launcher,
     launcherArg: localStorage.getItem("MS_LAUNCHER_ARG") || "",
-    mutatorSettings,
+    mutatorSettings: new MutatorSettingsT(mutatorSettings),
     extraOptions,
   };
 
