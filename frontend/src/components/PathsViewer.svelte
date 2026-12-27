@@ -51,7 +51,7 @@ async function repairBotpack(index: number) {
 
   for (const item of paths) {
     if (!item.repo || item.installPath !== info.installPath) continue;
-    downloadTotalSteps += 2;
+    downloadTotalSteps += 1;
   }
 
   let clearInstallPath = true;
@@ -77,7 +77,6 @@ async function repairBotpack(index: number) {
 
     clearInstallPath = false;
     downloadProgress = 0;
-    downloadCurrentStep += 1;
   }
 
   downloadModalVisible = false;
