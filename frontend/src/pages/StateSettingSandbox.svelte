@@ -848,7 +848,7 @@ function handleRenderToggle(agent: RenderAgent, e: Event) {
             />
             <button onclick={executeCommand}>Execute</button>
           </div>
-          <p class="cmd-hint">See <a href="#" onclick={() => { Browser.OpenURL('https://wiki.rlbot.org/v5/framework/console-commands/'); }}>available console commands</a></p>
+          <p class="cmd-hint">See <a href="https://wiki.rlbot.org/v5/framework/console-commands/" onclick={(event) => { event.preventDefault(); Browser.OpenURL(event.currentTarget.href); }} target="_blank" rel="noopener noreferrer">available console commands</a></p>
         </div>
 
         <div class="control-section">

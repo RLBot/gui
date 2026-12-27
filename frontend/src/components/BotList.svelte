@@ -445,7 +445,7 @@ function SelectedToggleFavorite() {
         <span class="unique-bot-identifier">({script.uniquePathSegment})</span>
       {/if}
       {#if warningText && enabledScripts[script.info.config.settings.agentId]}
-        <a href="javascript:" onclick={() => {Browser.OpenURL("https://wiki.rlbot.org/v5/botmaking/config-files/#bot-script-config-files")}} target="_blank">
+        <a href="https://wiki.rlbot.org/v5/botmaking/config-files/#bot-script-config-files" onclick={(event) => { event.preventDefault(); Browser.OpenURL(event.currentTarget.href); }} target="_blank">
           <img src={warningIcon} class="duplicate-agent-icon" alt={warningText} title={warningText} />
         </a>
       {/if}

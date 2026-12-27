@@ -156,12 +156,12 @@ async function joinLobby(lobby: LobbySelection) {
   {/if}
   <div class="inputs">
     <div style="display:flex;flex-direction:column;">
-      <label>Ip/Host</label>
-      <input bind:value={selectedLobby.ipAddress} type="text" placeholder="Host/IP">
+      <label for="rllobby-host">Ip/Host</label>
+      <input id="rllobby-host" bind:value={selectedLobby.ipAddress} type="text" placeholder="Host/IP">
     </div>
     <div style="display:flex;flex-direction:column;">
-      <label>Port</label>
-      <input bind:value={selectedLobby.port} type="number" placeholder="Port">
+      <label for="rllobby-port">Port</label>
+      <input id="rllobby-port" bind:value={selectedLobby.port} type="number" placeholder="Port">
     </div>
     <button onclick={joinLobby.bind(null, selectedLobby)}>Join</button>
   </div>
