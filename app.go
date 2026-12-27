@@ -201,18 +201,35 @@ type StartMatchOptions struct {
 	LauncherArg     string                `json:"launcherArg"`
 }
 
-func ReadAllMessages(conn *rlbot.RLBotConnection, packetChan chan any) {
-	for {
-		packet, err := conn.RecvPacket() // This is the blocking call
-		if err != nil {
-			packetChan <- fmt.Errorf("error receiving packet: %w", err) // Send the error to the channel
-			return                                                      // Exit goroutine on error
-		}
-		packetChan <- packet.Value // Send the received packet to the channel
+type packetReceiver interface {
+	RecvPacket() (*flat.CoreMessageT, error)
+}
 
-		switch packet.Type {
-		case flat.CoreMessageDisconnectSignal:
-			return // Exit goroutine on disconnect signal
+// readAllMessages forwards packets from conn to packetChan until ctx is canceled.
+// The select statements prevent the goroutine from blocking after WaitForMatchReady returns.
+func readAllMessages(ctx context.Context, conn packetReceiver, packetChan chan<- any) {
+	for {
+		if ctx.Err() != nil {
+			return
+		}
+
+		packet, err := conn.RecvPacket() // This is the blocking call
+
+		var item any
+		if err != nil {
+			item = fmt.Errorf("error receiving packet: %w", err)
+		} else {
+			item = packet.Value
+		}
+
+		select {
+		case packetChan <- item:
+		case <-ctx.Done():
+			return
+		}
+
+		if err != nil || packet.Type == flat.CoreMessageDisconnectSignal {
+			return
 		}
 	}
 }
@@ -223,10 +240,13 @@ func WaitForMatchReady(
 	matchLoadDur time.Duration,
 	matchReadyDur time.Duration,
 ) error {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
 	packetChan := make(chan any)
 
 	// Goroutine to continuously receive packets from the connection
-	go ReadAllMessages(conn, packetChan)
+	go readAllMessages(ctx, conn, packetChan)
 
 	// First wait: for initial MatchConfigurationT and GamePacketT, or timeout (matchStartDur)
 	timer1 := time.NewTimer(matchLoadDur)
@@ -249,7 +269,7 @@ func WaitForMatchReady(
 					return fmt.Errorf("failed to reconnect to RLBotServer at %s", rlbotAddress)
 				}
 
-				conn = &conn2
+				*conn = conn2
 
 				// Close the connection if a new match is started in the middle of waiting for this one
 				conn.SendPacket(&flat.ConnectionSettingsT{
@@ -260,7 +280,7 @@ func WaitForMatchReady(
 				})
 
 				// Start reading messages from the new connection
-				go ReadAllMessages(conn, packetChan)
+				go readAllMessages(ctx, conn, packetChan)
 
 				reconnected = true
 			}
