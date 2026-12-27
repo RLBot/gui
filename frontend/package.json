@@ -11,15 +11,15 @@
   "dependencies": {
     "@thisux/sveltednd": "^0.4.1",
     "@wailsio/runtime": "3.0.0-alpha.72",
-    "superjson": "^2.2.6",
-    "svelte": "^5.46.0",
+    "superjson": "^2.2.7",
+    "svelte": "^5.63.0",
     "svelte-5-french-toast": "^2.0.6",
     "svelte-portal": "^2.2.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.1",
-    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@biomejs/biome": "^2.6.12",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "typescript": "^5.9.3",
-    "vite": "npm:vite@7.3.1"
+    "vite": "8.4.6"
   }
 }
