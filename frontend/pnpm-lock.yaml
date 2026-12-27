@@ -12,8 +12,8 @@ importers:
         specifier: ^0.8.0
         version: 0.8.0(svelte@5.63.0)
       '@wailsio/runtime':
-        specifier: 3.0.0-alpha.72
-        version: 3.0.0-alpha.72
+        specifier: 3.2.0
+        version: 3.2.0
       superjson:
         specifier: ^2.2.7
         version: 2.2.7
@@ -380,8 +380,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@wailsio/runtime@3.0.0-alpha.72':
-    resolution: {integrity: sha512-VJjDa0GBG7tp7WBMlytzLvsZ4gBQVBftIwiJ+dSg2C4e11N6JonJZp9iHT2xgK35rewKdwbX1vMDyrcBcyZYoA==}
+  '@wailsio/runtime@3.2.0':
+    resolution: {integrity: sha512-13shM2DTd25Bpdd2eYyipB/LaZirAboOc6fx2fUl0c8F4n0pVHvUplwyH9k7xLjxBsEhlaMh9RHnUKMR0H6IrA==}
 
   acorn@8.19.2:
     resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
@@ -833,7 +833,7 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@wailsio/runtime@3.0.0-alpha.72': {}
+  '@wailsio/runtime@3.2.0': {}
 
   acorn@8.19.2: {}
 

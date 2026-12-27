@@ -16,7 +16,8 @@ tasks:
           ARCH: '{{.ARCH}}'
           DEV: '{{.DEV}}'
           OUTPUT: '{{.OUTPUT}}'
-          EXTRA_TAGS: '{{.EXTRA_TAGS}}'
+          # Use the existing GTK 3 and WebKitGTK 4.1 runtime for Linux targets.
+          EXTRA_TAGS: '{{if eq (.GOOS | default "linux") "linux"}}gtk3{{if .EXTRA_TAGS}},{{end}}{{end}}{{.EXTRA_TAGS}}'
     vars:
       DEFAULT_OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}'
       OUTPUT: '{{ .OUTPUT | default .DEFAULT_OUTPUT }}'
