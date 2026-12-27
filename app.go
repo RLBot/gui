@@ -30,6 +30,7 @@ type App struct {
 	rlbotAddress      string
 	sandbox           *SandboxState
 	sandboxMu         sync.Mutex
+	icons             *iconStore
 }
 
 func (a *App) IgnoreMe(
@@ -119,6 +120,7 @@ func NewApp() *App {
 		app:               nil,
 		latestReleaseJson: latest_release_json,
 		rlbotAddress:      rlbot_address,
+		icons:             newIconStore(),
 	}
 }
 

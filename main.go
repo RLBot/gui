@@ -36,14 +36,16 @@ func main() {
 	}
 
 	// Create an instance of the app structure
+	appService := NewApp()
 	app := application.New(application.Options{
 		Name: "rlbotgui",
 		Services: []application.Service{
-			application.NewService(NewApp()),
+			application.NewService(appService),
 		},
 		LogLevel: slog.LevelWarn,
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(assets),
+			Handler:    application.AssetFileServerFS(assets),
+			Middleware: appService.icons.middleware,
 		},
 		// Not possible on linux unfortunately
 		// TODO: Another reason to switch away from localstorage
