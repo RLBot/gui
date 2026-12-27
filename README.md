@@ -15,7 +15,7 @@ To use the RLBot GUI as a player or bot developer, please download the installer
 The RLBot GUI is built with:
 
 * [Go](https://golang.org)
-* [Wails](https://v3alpha.wails.io) (v3 alpha).
+* [Wails](https://wails.io/) v3
 * [Svelte](https://svelte.dev)
 
 This project is built using a [justfile](https://github.com/casey/just). Run `just build` to build, `just dev` to run in dev mode,
@@ -42,9 +42,16 @@ The script converts the Windows-1252 file to UTF-8 in place.
 
 ### Installing build dependencies
 
-1. Install the [wails v3-alpha cli](https://v3alpha.wails.io/getting-started/installation/)
-2. Install [node](https://nodejs.org/en) and [pnpm](https://pnpm.io/installation)
-3. Run `cd frontend` and then `pnpm i` (you probably want to `cd ../` after)
+1. Install Go 1.26 or later.
+2. Install the Wails CLI version that matches `go.mod`:
+   `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0`.
+3. On Linux, install the GTK 3 and WebKitGTK 4.1 development packages.
+   On Ubuntu, install `libgtk-3-dev` and `libwebkit2gtk-4.1-dev`.
+4. Install [Node.js](https://nodejs.org/en) and [pnpm](https://pnpm.io/installation).
+5. Run `pnpm --dir frontend install`.
+
+On Linux, `just dev` and `just build linux` select GTK 3.
+Use `go test -tags gtk3 ./...` to run the Go tests with the same toolkit.
 
 ### Linux runtime dependencies
 
