@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build:
     name: Build ${{ matrix.target }} amd64
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     # Link against Jammy's libc and WebKitGTK, not the runner's newer libraries.
     container: ubuntu:22.04
     timeout-minutes: 25
@@ -110,7 +110,7 @@ jobs:
 
   publish:
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
