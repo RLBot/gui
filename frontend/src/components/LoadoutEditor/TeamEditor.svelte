@@ -44,7 +44,6 @@ function randomizeTeamLoadout() {
     const items = filterItems(itemType.category);
     const randomItem = items[Math.floor(Math.random() * items.length)];
 
-    // @ts-ignore
     loadout[itemType.itemKey] = randomItem.id;
 
     if (itemType.paintKey) {

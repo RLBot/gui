@@ -40,7 +40,6 @@ $effect(() => {
 
 $effect(() => {
   if (itemSelection === "") {
-    // @ts-ignore
     value[itemType.itemKey] = 0;
     return;
   }
@@ -50,7 +49,6 @@ $effect(() => {
     return;
   }
 
-  // @ts-ignore
   value[itemType.itemKey] = item.id;
   onchange();
 });
