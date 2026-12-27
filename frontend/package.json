@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@thisux/sveltednd": "^0.4.1",
+    "@thisux/sveltednd": "^0.8.0",
     "@wailsio/runtime": "3.0.0-alpha.72",
     "superjson": "^2.2.7",
     "svelte": "^5.63.0",

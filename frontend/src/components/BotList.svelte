@@ -1,5 +1,5 @@
 <script lang="ts">
-import { draggable, droppable } from "@thisux/sveltednd";
+import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
 import { Browser } from "@wailsio/runtime";
 import SuperJSON from "superjson";
 import toast from "svelte-5-french-toast";
@@ -22,6 +22,7 @@ import Modal from "./Modal.svelte";
 import Switch from "./Switch.svelte";
 
 let {
+  onPlayerDrop,
   bots = [],
   scripts = [],
   showHuman = $bindable(),
@@ -35,6 +36,7 @@ let {
   getLatestBotInfo,
   getLatestScriptInfo,
 }: {
+  onPlayerDrop: (state: DragDropState<string>) => void;
   bots: DraggablePlayer[];
   scripts: ToggleableScript[];
   showHuman: boolean;
@@ -370,7 +372,7 @@ function SelectedToggleFavorite() {
 
 <div
   class="bots"
-  use:droppable={{container: "botlist"}}
+  use:droppable={{ container: "botlist", callbacks: { onDrop: onPlayerDrop } }}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->

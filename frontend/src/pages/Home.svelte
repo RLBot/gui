@@ -1,6 +1,7 @@
 <script lang="ts">
 /** @import * from '../../bindings/gui' */
 
+import type { DragDropState } from "@thisux/sveltednd";
 import SuperJSON from "superjson";
 import toast from "svelte-5-french-toast";
 import {
@@ -119,6 +120,36 @@ let bluePlayers: DraggablePlayer[] = $state(
 let orangePlayers: DraggablePlayer[] = $state(
   parseSuperJSON(localStorage.getItem("ORANGE_PLAYERS")) || [],
 );
+
+function teamPlayers(team: string) {
+  if (team === "blue") return bluePlayers;
+  if (team === "orange") return orangePlayers;
+}
+
+// sveltednd clears the target before dragend. Complete the move during drop.
+function onPlayerDrop(state: DragDropState<string>) {
+  const { sourceContainer, targetContainer, draggedItem } = state;
+  if (!targetContainer) return;
+  const [team, index] = targetContainer.split("_");
+  const target = teamPlayers(team);
+  if (!target && targetContainer !== "botlist") return;
+
+  if (sourceContainer === "botlist") {
+    if (!target) return;
+    const player = SuperJSON.parse<DraggablePlayer>(draggedItem);
+    player.id = crypto.randomUUID();
+    target.splice(Number(index), 0, player);
+    return;
+  }
+
+  const source = teamPlayers(sourceContainer);
+  if (!source) return;
+  const from = source.findIndex((player) => player.id === draggedItem);
+  if (from === -1) return;
+  const [player] = source.splice(from, 1);
+  target?.splice(Number(index), 0, player);
+}
+
 let showHuman = $derived(
   !(
     bluePlayers.some((x) => x.tags.includes("human")) ||
@@ -553,6 +584,7 @@ function handleSearch(event: Event) {
       <input type="text" class="botSearch" placeholder="Search..." oninput={handleSearch}/>
     </header>
     <BotList
+      {onPlayerDrop}
       bind:enabledScripts
       bind:bluePlayers
       bind:orangePlayers
@@ -570,6 +602,7 @@ function handleSearch(event: Event) {
 
   <div class="teams">
     <Teams
+      {onPlayerDrop}
       bind:bluePlayers
       bind:orangePlayers
       bind:selectedTeam

@@ -1,14 +1,17 @@
 <script lang="ts">
+import type { DragDropState } from "@thisux/sveltednd";
 import type { DraggablePlayer } from "../..";
 import TeamBotList from "./TeamBotList.svelte";
 
 let {
+  onPlayerDrop,
   bluePlayers = $bindable(),
   orangePlayers = $bindable(),
   selectedTeam = $bindable(null),
   globalAutoStart = $bindable(true),
   duplicateAgentIds = new Set<string>(),
 }: {
+  onPlayerDrop: (state: DragDropState<string>) => void;
   bluePlayers: DraggablePlayer[];
   orangePlayers: DraggablePlayer[];
   selectedTeam: "blue" | "orange" | null;
@@ -34,7 +37,7 @@ function toggleTeam(team: "blue" | "orange") {
             <div style="flex: 1;"></div>
             <h3 class="dimmed">{bluePlayers?.length || 0} bots</h3>
         </header>
-        <TeamBotList bind:items={bluePlayers} bind:globalAutoStart {duplicateAgentIds} />
+        <TeamBotList team="blue" onDrop={onPlayerDrop} bind:items={bluePlayers} bind:globalAutoStart {duplicateAgentIds} />
     </div>
     <div class="team box blurred orange" onclick={() => toggleTeam('orange')} class:selected={selectedTeam === 'orange'}>
         <header class="orange">
@@ -42,7 +45,7 @@ function toggleTeam(team: "blue" | "orange") {
             <div style="flex: 1;"></div>
             <h3 class="dimmed">{orangePlayers?.length || 0} bots</h3>
         </header>
-        <TeamBotList bind:items={orangePlayers} bind:globalAutoStart {duplicateAgentIds} />
+        <TeamBotList team="orange" onDrop={onPlayerDrop} bind:items={orangePlayers} bind:globalAutoStart {duplicateAgentIds} />
     </div>
 </div>
 
