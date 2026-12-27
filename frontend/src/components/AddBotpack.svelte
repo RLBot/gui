@@ -84,7 +84,7 @@ async function confirmAddBotpack() {
   visible = false;
   downloadModalVisible = true;
   downloadCurrentStep = 0;
-  downloadTotalSteps = dep ? 4 : 2;
+  downloadTotalSteps = dep ? 2 : 1;
 
   const tagName = await App.DownloadBotpack(repo, installPath).catch((err) => {
     toast.error(`Failed to download botpack: ${err}`, {
@@ -103,7 +103,6 @@ async function confirmAddBotpack() {
   if (dep) {
     downloadModalTitle = `Downloading & extracting ${dep}`;
     downloadProgress = 0;
-    downloadCurrentStep += 1;
 
     // Download possible dependency of the given botpack
     depTagName = await App.DownloadBotpack(dep, installPath).catch((err) => {
