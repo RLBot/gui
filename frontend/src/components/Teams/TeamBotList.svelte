@@ -1,18 +1,17 @@
 <script lang="ts">
 import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
+import { Browser } from "@wailsio/runtime";
 import { flip } from "svelte/animate";
 import { fade } from "svelte/transition";
-import type { DraggablePlayer } from "../..";
 import { BotInfo, HumanInfo, PsyonixBotInfo } from "../../../bindings/gui";
+import type { DraggablePlayer } from "../..";
+import cannotAutoRunIcon from "../../assets/cannot_play.svg";
 import closeIcon from "../../assets/close.svg";
 import duplicateIcon from "../../assets/duplicate.svg";
 import editIcon from "../../assets/edit.svg";
-import cannotAutoRunIcon from "../../assets/cannot_play.svg";
-import defaultIcon from "../../assets/rlbot_mono.png";
-
-import PlayerOverridesModal from "./PlayerOverridesModal.svelte";
-import { Browser } from "@wailsio/runtime";
 import warningIcon from "../../assets/exclamation-triangle-fill.svg";
+import defaultIcon from "../../assets/rlbot_mono.png";
+import PlayerOverridesModal from "./PlayerOverridesModal.svelte";
 
 let {
   team,

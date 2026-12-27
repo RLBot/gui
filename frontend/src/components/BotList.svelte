@@ -2,22 +2,22 @@
 import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
 import { Browser } from "@wailsio/runtime";
 import SuperJSON from "superjson";
-import toast from "svelte-5-french-toast";
 import { flip } from "svelte/animate";
-import { App, BotInfo, HumanInfo, PsyonixBotInfo } from "../../bindings/gui";
+import toast from "svelte-5-french-toast";
+import { App, BotInfo, HumanInfo } from "../../bindings/gui";
+import warningIcon from "../assets/exclamation-triangle-fill.svg";
 import infoIcon from "../assets/info_icon.svg";
 import defaultIcon from "../assets/rlbot_mono.png";
-import warningIcon from "../assets/exclamation-triangle-fill.svg";
 import starIcon from "../assets/star.svg";
 import filledStarIcon from "../assets/starFilled.svg";
 import { BASE_PLAYERS } from "../base-players";
 import {
-  parseJSON,
   type DraggablePlayer,
+  parseJSON,
   type ToggleableScript,
 } from "../index";
-import LoadoutEditor from "./LoadoutEditor/Main.svelte";
 import { getAndParseItems } from "./LoadoutEditor/items";
+import LoadoutEditor from "./LoadoutEditor/Main.svelte";
 import Modal from "./Modal.svelte";
 import Switch from "./Switch.svelte";
 
@@ -266,14 +266,14 @@ async function handleBotInfoClick(bot: DraggablePlayer) {
           selectedAgent = [
             refreshed,
             refreshed.config?.settings?.name ?? bot.displayName,
-            (refreshed as any).icon ?? bot.icon,
+            refreshed.icon ?? bot.icon,
           ];
           showInfoModal = true;
           return;
         }
       }
     } catch (err) {
-      toast.error("Failed to get latest bot info: " + err, { duration: 10000 });
+      toast.error(`Failed to get latest bot info: ${err}`, { duration: 10000 });
     }
 
     selectedAgent = [bot.info, bot.displayName, bot.icon];
@@ -289,14 +289,14 @@ async function handleScriptInfoClick(script: ToggleableScript) {
         selectedAgent = [
           refreshed,
           refreshed.config?.settings?.name ?? script.displayName,
-          (refreshed as any).icon ?? script.icon,
+          refreshed.icon ?? script.icon,
         ];
         showInfoModal = true;
         return;
       }
     }
   } catch (err) {
-    toast.error("Failed to get latest script info: " + err, {
+    toast.error(`Failed to get latest script info: ${err}`, {
       duration: 10000,
     });
   }
@@ -322,7 +322,7 @@ function EditSelectedBotLoadout() {
 function ShowSelectedBotFiles() {
   if (selectedAgent) {
     App.ShowPathInExplorer(selectedAgent[0].tomlPath).catch((err) => {
-      toast.error("" + err, { duration: 10000 });
+      toast.error(`${err}`, { duration: 10000 });
     });
   }
 }
