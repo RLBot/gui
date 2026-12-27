@@ -45,8 +45,9 @@ The script converts the Windows-1252 file to UTF-8 in place.
 1. Install Go 1.26 or later.
 2. Install the Wails CLI version that matches `go.mod`:
    `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0`.
-3. On Linux, install the GTK 3 and WebKitGTK 4.1 development packages.
-   On Ubuntu, install `libgtk-3-dev` and `libwebkit2gtk-4.1-dev`.
+3. Install the platform build dependencies:
+   * Ubuntu (Linux): `libgtk-3-dev`, `libwebkit2gtk-4.1-dev`, and `liblzma-dev`.
+   * Windows (MSYS2): `mingw-w64-x86_64-xz` (or `mingw-w64-ucrt-x86_64-xz` for UCRT64).
 4. Install [Node.js](https://nodejs.org/en) and [pnpm](https://pnpm.io/installation).
 5. Run `pnpm --dir frontend install`.
 
@@ -55,6 +56,7 @@ Use `go test -tags gtk3 ./...` to run the Go tests with the same toolkit.
 
 ### Linux runtime dependencies
 
+* liblzma5 (usually installed already)
 * Either [zenity, matedialog or qarma](https://github.com/ncruces/zenity?tab=readme-ov-file#benefits-of-the-go-package)
 
 ### Deployment

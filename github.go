@@ -14,7 +14,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ulikunitz/xz"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -88,6 +87,8 @@ func ParseReleaseData(data []byte) (GhRelease, error) {
 
 // taken from https://medium.com/@skdomino/taring-untaring-files-in-go-6b07cf56bc07
 func extractTar(tr *tar.Reader, dst string) error {
+	buf := make([]byte, 1024*1024)
+
 	for {
 		header, err := tr.Next()
 
@@ -116,29 +117,34 @@ func extractTar(tr *tar.Reader, dst string) error {
 		// check the file type
 		switch header.Typeflag {
 
-		// if its a dir and it doesn't exist create it
+		// if its a dir create it
 		case tar.TypeDir:
-			if _, err := os.Stat(target); err != nil {
-				if err := os.MkdirAll(target, 0755); err != nil {
-					return err
-				}
+			if err := os.MkdirAll(target, 0755); err != nil {
+				return err
 			}
 
 		// if it's a file create it
 		case tar.TypeReg:
-			f, err := os.OpenFile(target, os.O_CREATE|os.O_RDWR, os.FileMode(header.Mode))
+			if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+				return err
+			}
+
+			f, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, os.FileMode(header.Mode))
 			if err != nil {
 				return err
 			}
 
 			// copy over contents
-			if _, err := io.Copy(f, tr); err != nil {
+			if _, err := io.CopyBuffer(f, tr, buf); err != nil {
+				f.Close()
 				return err
 			}
 
 			// manually close here after each file operation; defering would cause each file close
 			// to wait until all operations have completed.
-			f.Close()
+			if err := f.Close(); err != nil {
+				return err
+			}
 		}
 	}
 }
@@ -181,38 +187,37 @@ func DownloadExtractArchive(eventMngr *application.EventManager, url string, des
 	}
 	defer resp.Body.Close()
 
-	// Measure download progress
+	// Measure download and extraction progress.
 	counter := &WriteCounter{
 		EventMngr: eventMngr,
 		Total:     uint64(resp.ContentLength),
 	}
-	progressEmitter := io.TeeReader(resp.Body, counter)
-	body, err := io.ReadAll(progressEmitter)
+	progressReader := io.TeeReader(resp.Body, counter)
+
+	// The response body is a .tar.xz file. Decode it as it downloads.
+	xzr, err := newXZReader(progressReader)
 	if err != nil {
 		return err
 	}
+	defer xzr.Close()
 
-	eventMngr.Emit("monitor:download-progress", map[string]any{
-		"status": 100,
-		"done":   true,
-	})
-
-	// Measure extraction progress
-	counter = &WriteCounter{
-		EventMngr: eventMngr,
-		Total:     uint64(len(body)),
-	}
-	progressEmitter = io.TeeReader(bytes.NewReader(body), counter)
-
-	// body is a .tar.xz file
-	xzr, err := xz.NewReader(progressEmitter)
-	if err != nil {
+	if err := extractTar(tar.NewReader(xzr), dest); err != nil {
 		return err
 	}
 
-	tr := tar.NewReader(xzr)
-	err = extractTar(tr, dest)
-	return err
+	// Finish reading the compressed data so the xz integrity check runs.
+	if _, err := io.Copy(io.Discard, xzr); err != nil {
+		return err
+	}
+
+	if eventMngr != nil {
+		eventMngr.Emit("monitor:download-progress", map[string]any{
+			"status": 100,
+			"done":   true,
+		})
+	}
+
+	return nil
 }
 
 func (a *App) GetLatestReleaseData(repo string) (*GhRelease, error) {

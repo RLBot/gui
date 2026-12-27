@@ -23,7 +23,7 @@ jobs:
         include:
           - target: linux
             binary: rlbotgui
-            packages: libgtk-3-dev libwebkit2gtk-4.1-dev
+            packages: libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev
           - target: windows
             binary: rlbotgui.exe
             packages: gcc-mingw-w64-x86-64
@@ -68,6 +68,24 @@ jobs:
         run: |
           sha256sum go.mod go.sum frontend/pnpm-lock.yaml > dependencies.sha256
           pnpm --dir frontend install --frozen-lockfile
+
+      - name: Build liblzma for Windows
+        if: matrix.target == 'windows'
+        env:
+          XZ_VERSION: 5.8.3
+          XZ_SHA256: fff1ffcf2b0da84d308a14de513a1aa23d4e9aa3464d17e64b9714bfdd0bbfb6
+        run: |
+          curl -fsSL -o /tmp/xz.tar.xz \
+            "https://github.com/tukaani-project/xz/releases/download/v${XZ_VERSION}/xz-${XZ_VERSION}.tar.xz"
+          echo "${XZ_SHA256}  /tmp/xz.tar.xz" | sha256sum -c -
+          tar -C /tmp -xf /tmp/xz.tar.xz
+          cd "/tmp/xz-${XZ_VERSION}"
+          ./configure --host=x86_64-w64-mingw32 --disable-shared --enable-static \
+            --disable-xz --disable-xzdec --disable-lzmadec --disable-lzmainfo \
+            --disable-scripts --disable-doc --disable-nls \
+            --prefix=/usr/x86_64-w64-mingw32
+          make -j"$(nproc)"
+          make install
 
       - name: Build release binary
         run: |

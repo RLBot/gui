@@ -8,7 +8,6 @@ require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/RLBot/go-interface v0.0.0-20260629182020-8b91debb011c
 	github.com/ncruces/zenity v0.10.15
-	github.com/ulikunitz/xz v0.5.18
 	github.com/wailsapp/mimetype v1.4.1
 	github.com/wailsapp/wails/v3 v3.2.0
 )
