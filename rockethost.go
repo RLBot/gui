@@ -215,7 +215,7 @@ func (a *App) StartRHostMatch(settings RHostMatchSettings) (string, error) {
 		LauncherArg:           settings.LauncherArg,
 	})
 	if err != nil {
-		return "", errors.New("Couldn't send matchconfiguration packet")
+		return "", errors.New("couldn't send matchconfiguration packet")
 	}
 
 	err = conn.SendPacket(&flat.ConnectionSettingsT{
@@ -225,7 +225,7 @@ func (a *App) StartRHostMatch(settings RHostMatchSettings) (string, error) {
 		CloseBetweenMatches:  false,
 	})
 	if err != nil {
-		return "", errors.New("Couldn't send connectionsettings packet")
+		return "", errors.New("couldn't send connectionsettings packet")
 	}
 
 	println("Waiting for FieldInfo...")
@@ -291,7 +291,7 @@ outer:
 			ShutdownServer: false,
 		})
 		if err != nil {
-			return "", errors.New("Couldn't send stopcommand packet")
+			return "", errors.New("couldn't send stopcommand packet")
 		}
 
 		return "", errors.New(result.Message)
@@ -305,7 +305,7 @@ outer:
 		},
 	})
 	if err != nil {
-		return "", errors.New("Couldn't send join message")
+		return "", errors.New("couldn't send join message")
 	}
 
 	conn.SendPacket(&flat.DisconnectSignalT{})
@@ -351,7 +351,7 @@ func (a *App) JoinLobby(settings RHostMatchSettings) error {
 		LauncherArg:           settings.LauncherArg,
 	})
 	if err != nil {
-		return errors.New("Couldn't send matchconfiguration packet")
+		return errors.New("couldn't send matchconfiguration packet")
 	}
 
 	err = conn.SendPacket(&flat.ConnectionSettingsT{
@@ -361,7 +361,7 @@ func (a *App) JoinLobby(settings RHostMatchSettings) error {
 		CloseBetweenMatches:  false,
 	})
 	if err != nil {
-		return errors.New("Couldn't send connectionsettings packet")
+		return errors.New("couldn't send connectionsettings packet")
 	}
 
 	for {
@@ -383,7 +383,7 @@ func (a *App) JoinLobby(settings RHostMatchSettings) error {
 		},
 	})
 	if err != nil {
-		return errors.New("Couldn't send join message")
+		return errors.New("couldn't send join message")
 	}
 
 	conn.SendPacket(&flat.DisconnectSignalT{})
