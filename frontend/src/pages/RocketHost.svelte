@@ -2,6 +2,7 @@
 import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
 import { Browser } from "@wailsio/runtime";
 import { flip } from "svelte/animate";
+import { fromAction } from "svelte/attachments";
 import toast from "svelte-5-french-toast";
 import { App, RHostBot, RHostServer } from "../../bindings/gui/index.js";
 import { MAPS_STANDARD } from "../arena-names";
@@ -313,11 +314,11 @@ function startRHostMatch() {
         {#each filteredBots as bot (bot.name)}
             <div
               class="botEntry blurred"
-              use:draggable={{
+              {@attach fromAction(draggable, () => ({
                 container: RH_BOTLIST,
                 dragData: JSON.stringify({ bot: bot.name, i: null }),
                 interactive: [".info-button"]
-              }}
+              }))}
               animate:flip={{ duration: flipDurationMs }}
             >
               <img
@@ -345,12 +346,12 @@ function startRHostMatch() {
       ] as {team, bots, containerName}}
       <div class={team}>
         <h2>{team.toUpperCase()}</h2>
-        <div class="botList" use:droppable={{ container: `${containerName}_-1`, callbacks: { onDrop }, disabled: bots.length != 0 }}>
+        <div class="botList" {@attach fromAction(droppable<string>, () => ({ container: `${containerName}_-1`, callbacks: { onDrop }, disabled: bots.length != 0 }))}>
           {#each bots as bot, i}
             <div
               class="bot blurred"
-              use:draggable={{ container: `${containerName}_${i}`, dragData: JSON.stringify({ bot, i }), callbacks: { onDragEnd } }}
-              use:droppable={{ container: `${containerName}_${i}`, callbacks: { onDrop } }}
+              {@attach fromAction(draggable, () => ({ container: `${containerName}_${i}`, dragData: JSON.stringify({ bot, i }), callbacks: { onDragEnd } }))}
+              {@attach fromAction(droppable<string>, () => ({ container: `${containerName}_${i}`, callbacks: { onDrop } }))}
             >
               <img
                 class={{ "bot-logo": true, "default-logo": isDefaultRocketHostLogo(bot) }}
@@ -368,7 +369,7 @@ function startRHostMatch() {
           {:else}
             <div
               style="flex:1;width:100%"
-              use:droppable={{ container: `${containerName}_${bots.length}`, callbacks: { onDrop }}}
+              {@attach fromAction(droppable<string>, () => ({ container: `${containerName}_${bots.length}`, callbacks: { onDrop }}))}
             ></div>
           {/if}
         </div>

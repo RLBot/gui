@@ -2,6 +2,7 @@
 import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
 import { Browser } from "@wailsio/runtime";
 import { flip } from "svelte/animate";
+import { fromAction } from "svelte/attachments";
 import { fade } from "svelte/transition";
 import { BotInfo, HumanInfo, PsyonixBotInfo } from "../../../bindings/gui";
 import type { DraggablePlayer } from "../..";
@@ -93,7 +94,6 @@ function hasOverrides(d: DraggablePlayer): boolean {
     d.overrides.loadout != null
   );
 }
-
 </script>
 
 <div class="teamBotList">
@@ -115,21 +115,21 @@ function hasOverrides(d: DraggablePlayer): boolean {
 
       <div
         class="botContainer"
-        use:droppable={{
+        {@attach fromAction(droppable<string>, () => ({
           container: `${team}_${i}`,
           callbacks: { onDrop },
-        }}
+        }))}
         animate:flip={{ duration: 100 }}
         in:fade={{ duration: 100 }}
         out:fade={{ duration: 100 }}
       >
         <div
           class="bot blurred"
-          use:draggable={{
+          {@attach fromAction(draggable, () => ({
             container: team,
             dragData: bot.id,
             interactive: ["button"],
-          }}
+          }))}
           onclick={e => e.stopPropagation()}
         >
           <img
@@ -169,10 +169,10 @@ function hasOverrides(d: DraggablePlayer): boolean {
         </div>
       </div>
     {/each}
-    <div class="emptyDroppable" use:droppable={{
+    <div class="emptyDroppable" {@attach fromAction(droppable<string>, () => ({
       container: `${team}_${items.length}`,
       callbacks: { onDrop }
-    }}></div>
+    }))}></div>
   </div>
 </div>
 
@@ -236,7 +236,6 @@ function hasOverrides(d: DraggablePlayer): boolean {
   .bot img {
     height: 2rem;
     width: auto;
-    user-drag: none;
     -webkit-user-drag: none;
   }
   .bot:not(:hover) :is(.duplicate, .edit) {

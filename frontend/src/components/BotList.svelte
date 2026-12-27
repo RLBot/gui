@@ -3,6 +3,7 @@ import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
 import { Browser } from "@wailsio/runtime";
 import SuperJSON from "superjson";
 import { flip } from "svelte/animate";
+import { fromAction } from "svelte/attachments";
 import toast from "svelte-5-french-toast";
 import { App, BotInfo, HumanInfo } from "../../bindings/gui";
 import warningIcon from "../assets/exclamation-triangle-fill.svg";
@@ -372,18 +373,18 @@ function SelectedToggleFavorite() {
 
 <div
   class="bots"
-  use:droppable={{ container: "botlist", callbacks: { onDrop: onPlayerDrop } }}
+  {@attach fromAction(droppable<string>, () => ({ container: "botlist", callbacks: { onDrop: onPlayerDrop } }))}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   {#each filteredBots as bot (bot.id)}
     <div
       class="bot blurred"
-      use:draggable={{
+      {@attach fromAction(draggable, () => ({
         container: "botlist",
         dragData: SuperJSON.stringify(bot),
         interactive: [".info-button"]
-      }}
+      }))}
       animate:flip={{ duration: flipDurationMs }}
       onclick={() => handleBotClick(bot)}
     >
@@ -605,7 +606,6 @@ function SelectedToggleFavorite() {
   .bot img {
     height: 2rem;
     width: auto;
-    /*user-drag: none;*/
     -webkit-user-drag: none;
   }
   .info-button {
