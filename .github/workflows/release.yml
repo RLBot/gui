@@ -37,7 +37,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential ca-certificates curl \
-            file git pkg-config xz-utils zstd ${{ matrix.packages }}
+            file git jq pkg-config xz-utils zstd ${{ matrix.packages }}
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,15 +49,23 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+          cache: true
+          cache_dependency_path: frontend/pnpm-lock.yaml
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        with:
+          tool: just@1.45.0
+          fallback: none
 
-      - name: Install just, Wails and pnpm
+      - name: Install Wails CLI
         run: |
-          curl -fsSL https://github.com/casey/just/releases/download/1.45.0/just-1.45.0-x86_64-unknown-linux-musl.tar.gz -o just.tar.gz
-          echo 'dc3f958aaf8c6506dd90426e9b03f86dd15e74a6467ee0e54929f750af3d9e49  just.tar.gz' | sha256sum -c -
-          tar -xzf just.tar.gz -C /usr/local/bin just
           wails=github.com/wailsapp/wails/v3
           go install "$wails/cmd/wails3@$(go list -m -f '{{.Version}}' "$wails")"
-          npm install -g pnpm@12.11.2
+
+      - name: Install frontend dependencies
+        run: |
           sha256sum go.mod go.sum frontend/pnpm-lock.yaml > dependencies.sha256
           pnpm --dir frontend install --frozen-lockfile
 
