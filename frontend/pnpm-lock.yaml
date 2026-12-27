@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@thisux/sveltednd':
-        specifier: ^0.4.1
-        version: 0.4.1(svelte@5.63.0)
+        specifier: ^0.8.0
+        version: 0.8.0(svelte@5.63.0)
       '@wailsio/runtime':
         specifier: 3.0.0-alpha.72
         version: 3.0.0-alpha.72
@@ -246,8 +246,8 @@ packages:
       svelte: ^5.46.4
       vite: ^8.0.0-beta.7 || ^8.0.0
 
-  '@thisux/sveltednd@0.4.1':
-    resolution: {integrity: sha512-qRcwstSmYOoGD9h0hPDI6Tm4nBXeMJpCs3vrOhnImi1ObL/D2ScfAmIbL9bMN1l2V51AVvD5l/G/ZJkx8iRbTA==}
+  '@thisux/sveltednd@0.8.0':
+    resolution: {integrity: sha512-W6A7qDSPLOLvJREBpTEsidjWeEEnQmu42KWERXxGCVccGj4ze6aRmjNi+8Y6k3PNMoMlKNmTitMPpbPBGo8OhA==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -638,7 +638,7 @@ snapshots:
       vite: 8.4.6
       vitefu: 1.1.4(vite@8.4.6)
 
-  '@thisux/sveltednd@0.4.1(svelte@5.63.0)':
+  '@thisux/sveltednd@0.8.0(svelte@5.63.0)':
     dependencies:
       svelte: 5.63.0
 

@@ -1,6 +1,5 @@
 <script lang="ts">
 import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
-import SuperJSON from "superjson";
 import { flip } from "svelte/animate";
 import { fade } from "svelte/transition";
 import type { DraggablePlayer } from "../..";
@@ -16,10 +15,14 @@ import { Browser } from "@wailsio/runtime";
 import warningIcon from "../../assets/exclamation-triangle-fill.svg";
 
 let {
+  team,
+  onDrop,
   items = $bindable(),
   globalAutoStart = $bindable(true),
   duplicateAgentIds = new Set<string>(),
 }: {
+  team: "blue" | "orange";
+  onDrop: (state: DragDropState<string>) => void;
   items: DraggablePlayer[];
   globalAutoStart: boolean;
   duplicateAgentIds: Set<string>;
@@ -92,57 +95,6 @@ function hasOverrides(d: DraggablePlayer): boolean {
   );
 }
 
-// :fire: :fire: :fire:
-let resolveDeleted = () => {};
-let _waitingForDelete: Promise<void>;
-function resetWaitingForDelete() {
-  _waitingForDelete = new Promise<void>((r, _) => {
-    resolveDeleted = r;
-  });
-}
-resetWaitingForDelete();
-async function waitingForDelete() {
-  await _waitingForDelete;
-  resetWaitingForDelete();
-}
-
-function checkSameTeam(c1: string, c2: string) {
-  return (
-    c1.split("_").slice(0, 2).join("") === c2.split("_").slice(0, 2).join("")
-  );
-}
-
-function onDragEnd(state: DragDropState) {
-  const { targetContainer, sourceContainer } = state;
-  if (!targetContainer) return;
-  let itemIndex =
-    // @ts-ignore
-    +sourceContainer.split("_").at(-1);
-  items.splice(itemIndex, 1);
-  items = [...items];
-  if (checkSameTeam(sourceContainer, targetContainer)) resolveDeleted();
-}
-
-async function onDrop(state: DragDropState<string>) {
-  const { targetContainer, sourceContainer } = state;
-  if (!targetContainer) return;
-  let dropIndex =
-    // @ts-ignore
-    +targetContainer.split("_").at(-1);
-
-  let val: DraggablePlayer = SuperJSON.parse(state.draggedItem);
-  val.id = crypto.randomUUID();
-
-  if (checkSameTeam(sourceContainer, targetContainer)) {
-    // we need to make sure that we delete the item we picked up, before we insert it again.
-    // this only applies if the source and target container belong to the same teambotlist
-    await waitingForDelete();
-  }
-  items.splice(dropIndex, 0, val);
-  items = [...items];
-}
-
-const dnd_container_namespace = `team_${crypto.randomUUID()}`;
 </script>
 
 <div class="teamBotList">
@@ -165,7 +117,7 @@ const dnd_container_namespace = `team_${crypto.randomUUID()}`;
       <div
         class="botContainer"
         use:droppable={{
-          container: `${dnd_container_namespace}_${i}`,
+          container: `${team}_${i}`,
           callbacks: { onDrop },
         }}
         animate:flip={{ duration: 100 }}
@@ -175,10 +127,9 @@ const dnd_container_namespace = `team_${crypto.randomUUID()}`;
         <div
           class="bot blurred"
           use:draggable={{
-            container: `${dnd_container_namespace}_${i}`,
-            dragData: SuperJSON.stringify(bot),
+            container: team,
+            dragData: bot.id,
             interactive: ["button"],
-            callbacks: { onDragEnd }
           }}
           onclick={e => e.stopPropagation()}
         >
@@ -220,7 +171,7 @@ const dnd_container_namespace = `team_${crypto.randomUUID()}`;
       </div>
     {/each}
     <div class="emptyDroppable" use:droppable={{
-      container: `${dnd_container_namespace}_${items.length}`,
+      container: `${team}_${items.length}`,
       callbacks: { onDrop }
     }}></div>
   </div>
