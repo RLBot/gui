@@ -8,7 +8,6 @@ import {
   PsyonixBotInfo,
 } from "../bindings/gui";
 import App from "./App.svelte";
-import "./global.css";
 
 SuperJSON.registerClass(BotInfo);
 SuperJSON.registerClass(PsyonixBotInfo);
