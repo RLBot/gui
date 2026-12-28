@@ -37,7 +37,7 @@ func main() {
 
 	// Create an instance of the app structure
 	appService := NewApp()
-	app := application.New(application.Options{
+	options := application.Options{
 		Name: "rlbotgui",
 		Services: []application.Service{
 			application.NewService(appService),
@@ -52,7 +52,21 @@ func main() {
 		Windows: application.WindowsOptions{
 			WebviewUserDataPath: filepath.Join(os.Getenv("LOCALAPPDATA"), "RLBot5/webviewdata"),
 		},
-	})
+	}
+	// Wails 3.2.0 runs bwrap to check if WebKitGTK can use its sandbox. Inside
+	// Flatpak, bwrap cannot create a nested user namespace, so the check emits
+	// a false warning. WebKitGTK uses the Flatpak portal, not bwrap, in this
+	// environment. Drop the warning from that check. Keep other warnings.
+	if _, err := os.Stat("/.flatpak-info"); err == nil {
+		logger := application.DefaultLogger(slog.LevelWarn)
+		options.WarningHandler = func(message string) {
+			if strings.Contains(message, "https://github.com/wailsapp/wails/issues/6172") {
+				return
+			}
+			logger.Warn(message)
+		}
+	}
+	app := application.New(options)
 
 	// Create application with options
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
