@@ -1,18 +1,18 @@
 <script lang="ts">
-import { type DragDropState, draggable, droppable } from "@thisux/sveltednd";
+import { draggable, droppable, type DragDropState } from "@thisux/sveltednd";
 import { Browser } from "@wailsio/runtime";
-import { flip } from "svelte/animate";
+import { flip, type AnimationConfig, type FlipParams } from "svelte/animate";
 import { fromAction } from "svelte/attachments";
-import { fade } from "svelte/transition";
+import { fade, type TransitionConfig } from "svelte/transition";
 import { BotInfo, HumanInfo, PsyonixBotInfo } from "../../../bindings/gui";
 import type { DraggablePlayer } from "../..";
-import { iconThumbnailUrl } from "../../icon-url";
 import cannotAutoRunIcon from "../../assets/cannot_play.svg";
 import closeIcon from "../../assets/close.svg";
 import duplicateIcon from "../../assets/duplicate.svg";
 import editIcon from "../../assets/edit.svg";
 import warningIcon from "../../assets/exclamation-triangle-fill.svg";
 import defaultIcon from "../../assets/rlbot_mono.png";
+import { iconThumbnailUrl } from "../../icon-url";
 import PlayerOverridesModal from "./PlayerOverridesModal.svelte";
 
 let {
@@ -33,6 +33,53 @@ function remove(id: string) {
   items = items.filter((x) => x.id !== id);
 }
 
+// Skip flip animations for rows that are scrolled out of view. Large teams
+// otherwise create an animation for every row on each add or remove.
+let visibleBounds: { container: Element; top: number; bottom: number } | null =
+  null;
+
+function flipInView(
+  node: Element,
+  fromTo: { from: DOMRect; to: DOMRect },
+  params?: FlipParams,
+): AnimationConfig {
+  if (!params?.duration) {
+    return { duration: 0 };
+  }
+  const container = node.closest(".bots");
+  if (container) {
+    if (!visibleBounds || visibleBounds.container !== container) {
+      const bounds = container.getBoundingClientRect();
+      visibleBounds = { container, top: bounds.top, bottom: bounds.bottom };
+      queueMicrotask(() => {
+        if (visibleBounds?.container === container) {
+          visibleBounds = null;
+        }
+      });
+    }
+    if (
+      fromTo.to.bottom < visibleBounds.top ||
+      fromTo.to.top > visibleBounds.bottom
+    ) {
+      return { duration: 0 };
+    }
+  }
+  return flip(node, fromTo, params);
+}
+
+// Let clicks pass through a row that is fading out so it cannot block the row
+// that is moving into its place.
+function fadeOut(
+  node: Element,
+  params: { duration?: number },
+): TransitionConfig {
+  const animation = fade(node, params);
+  return {
+    ...animation,
+    css: (t, u) => `${animation.css?.(t, u) ?? ""}; pointer-events: none;`,
+  };
+}
+
 function dupe(id: string) {
   const index = items.findIndex((x) => x.id === id);
   if (index !== -1) {
@@ -46,6 +93,13 @@ function dupe(id: string) {
     items = [...items.slice(0, index + 1), newItem, ...items.slice(index + 1)];
   }
 }
+
+// Long team lists skip row animations so that adding and removing bots stays
+// responsive when many rows are present.
+const ANIMATION_ITEM_LIMIT = 20;
+const animationDuration = $derived(
+  items.length > ANIMATION_ITEM_LIMIT ? 0 : 100,
+);
 
 let editedPlayer: DraggablePlayer | undefined = $state(undefined);
 let showEditPrompt = $state(false);
@@ -111,18 +165,19 @@ function hasOverrides(d: DraggablePlayer): boolean {
   >
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    {#each items as bot, i (bot.id)}
+    {#each items as bot (bot.id)}
       {const warningText = $derived(botAgentIdWarning(bot))}
 
       <div
         class="botContainer"
         {@attach fromAction(droppable<string>, () => ({
-          container: `${team}_${i}`,
+          // Stable ids keep drop zones intact when rows are added or removed.
+          container: `${team}_${bot.id}`,
           callbacks: { onDrop },
         }))}
-        animate:flip={{ duration: 100 }}
-        in:fade={{ duration: 100 }}
-        out:fade={{ duration: 100 }}
+        animate:flipInView={{ duration: animationDuration }}
+        in:fade={{ duration: animationDuration }}
+        out:fadeOut={{ duration: animationDuration }}
       >
         <div
           class="bot blurred"
@@ -172,7 +227,7 @@ function hasOverrides(d: DraggablePlayer): boolean {
       </div>
     {/each}
     <div class="emptyDroppable" {@attach fromAction(droppable<string>, () => ({
-      container: `${team}_${items.length}`,
+      container: `${team}_end`,
       callbacks: { onDrop }
     }))}></div>
   </div>
