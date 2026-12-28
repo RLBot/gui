@@ -14,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -81,6 +82,25 @@ func (s *iconStore) register(path string) (string, error) {
 
 	s.prewarmThumbnail(id, path, info)
 	return iconRoutePrefix + id, nil
+}
+
+// registerLogo resolves the logo path from conf and returns its icon URL.
+// It returns an empty URL when the logo cannot be registered.
+func (a *App) registerLogo(conf BotConfig) string {
+	logoFile := filepath.Join(conf.Settings.RootDir, "logo.png")
+	if conf.Settings.LogoFile != "" {
+		logoFile = filepath.Join(conf.Settings.RootDir, conf.Settings.LogoFile)
+	}
+
+	icon, err := a.icons.register(logoFile)
+	if err != nil {
+		// Warn only when the logo file was explicitly set.
+		if conf.Settings.LogoFile != "" {
+			println("WARN: failed to read logo file at " + conf.Settings.LogoFile + " for " + conf.Settings.Name)
+		}
+		return ""
+	}
+	return icon
 }
 
 // middleware serves registered icons and forwards all other requests to next.

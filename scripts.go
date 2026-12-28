@@ -72,22 +72,7 @@ func (a *App) GetScripts(paths []string) []BotInfo {
 		// make location path relative to parent of bot.toml
 		conf.Settings.RootDir = filepath.Join(filepath.Dir(potentialConfigPath), conf.Settings.RootDir)
 
-		var logo_file string
-		if conf.Settings.LogoFile == "" {
-			logo_file = filepath.Join(conf.Settings.RootDir, "logo.png")
-		} else {
-			logo_file = filepath.Join(conf.Settings.RootDir, conf.Settings.LogoFile)
-		}
-
-		// Register the logo file so the frontend can load it on demand
-		icon, err := a.icons.register(logo_file)
-		if err != nil {
-			icon = ""
-			// only warn if the logo file was explicitly set
-			if conf.Settings.LogoFile != "" {
-				println("WARN: failed to read logo file at " + conf.Settings.LogoFile + " for " + conf.Settings.Name)
-			}
-		}
+		icon := a.registerLogo(conf)
 
 		infos = append(infos, BotInfo{
 			Config:   conf,
