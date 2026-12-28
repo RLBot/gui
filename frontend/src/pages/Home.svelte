@@ -150,15 +150,33 @@ function teamPlayers(team: string) {
 function onPlayerDrop(state: DragDropState<string>) {
   const { sourceContainer, targetContainer, draggedItem } = state;
   if (!targetContainer) return;
-  const [team, index] = targetContainer.split("_");
-  const target = teamPlayers(team);
-  if (!target && targetContainer !== "botlist") return;
+
+  let target: DraggablePlayer[] | undefined;
+  let targetKey = "";
+  if (targetContainer !== "botlist") {
+    const separator = targetContainer.indexOf("_");
+    if (separator === -1) return;
+    const team = targetContainer.slice(0, separator);
+    targetKey = targetContainer.slice(separator + 1);
+    target = teamPlayers(team);
+    if (!target) return;
+  }
+
+  let insertIndex = 0;
+  if (target) {
+    if (targetKey === "end") {
+      insertIndex = target.length;
+    } else {
+      const found = target.findIndex((player) => player.id === targetKey);
+      insertIndex = found === -1 ? target.length : found;
+    }
+  }
 
   if (sourceContainer === "botlist") {
     if (!target) return;
     const player = SuperJSON.parse<DraggablePlayer>(draggedItem);
     player.id = crypto.randomUUID();
-    target.splice(Number(index), 0, player);
+    target.splice(insertIndex, 0, player);
     return;
   }
 
@@ -167,7 +185,7 @@ function onPlayerDrop(state: DragDropState<string>) {
   const from = source.findIndex((player) => player.id === draggedItem);
   if (from === -1) return;
   const [player] = source.splice(from, 1);
-  target?.splice(Number(index), 0, player);
+  target?.splice(insertIndex, 0, player);
 }
 
 let showHuman = $derived(
