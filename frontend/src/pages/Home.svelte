@@ -114,12 +114,31 @@ let showPathsViewer = $state(false);
 let latestBotUpdateTime = null;
 let loadingPlayers = $state(false);
 
+// Persisted players keep icon URLs from older builds. Refresh bundled icons
+// from the current base players so old asset hashes do not break the image.
+function refreshBundledIcon(player: DraggablePlayer): DraggablePlayer {
+  if (player.info instanceof BotInfo) {
+    return player;
+  }
+  const base = BASE_PLAYERS.find(
+    (candidate) => candidate.info.constructor === player.info.constructor,
+  );
+  return base ? { ...player, icon: base.icon } : player;
+}
+
 let players: DraggablePlayer[] = $state(BASE_PLAYERS.slice(1));
 let bluePlayers: DraggablePlayer[] = $state(
-  parseSuperJSON(localStorage.getItem("BLUE_PLAYERS")) || [BASE_PLAYERS[0]],
+  (
+    parseSuperJSON<DraggablePlayer[]>(localStorage.getItem("BLUE_PLAYERS")) || [
+      BASE_PLAYERS[0],
+    ]
+  ).map(refreshBundledIcon),
 );
 let orangePlayers: DraggablePlayer[] = $state(
-  parseSuperJSON(localStorage.getItem("ORANGE_PLAYERS")) || [],
+  (
+    parseSuperJSON<DraggablePlayer[]>(localStorage.getItem("ORANGE_PLAYERS")) ||
+    []
+  ).map(refreshBundledIcon),
 );
 
 function teamPlayers(team: string) {
@@ -257,7 +276,7 @@ function updateTeam(team: DraggablePlayer[]) {
   for (let player of team) {
     const botInfo = player.info;
     if (!(botInfo instanceof BotInfo)) {
-      newTeam.push(player);
+      newTeam.push(refreshBundledIcon(player));
       continue;
     }
 
