@@ -9,10 +9,12 @@ import {
 } from "../bindings/gui";
 import App from "./App.svelte";
 
-SuperJSON.registerClass(BotInfo);
-SuperJSON.registerClass(PsyonixBotInfo);
-SuperJSON.registerClass(HumanInfo);
-SuperJSON.registerClass(LoadoutConfig);
+// Production builds minify class names. Give each class a fixed identifier
+// so SuperJSON does not serialize the minified class name.
+SuperJSON.registerClass(BotInfo, "BotInfo");
+SuperJSON.registerClass(PsyonixBotInfo, "PsyonixBotInfo");
+SuperJSON.registerClass(HumanInfo, "HumanInfo");
+SuperJSON.registerClass(LoadoutConfig, "LoadoutConfig");
 
 const app = mount(App, {
   target: document.body,
@@ -42,9 +44,88 @@ export function parseSuperJSON<T>(item: string | null): T | null {
   try {
     return SuperJSON.parse<T>(item);
   } catch (e) {
+    const migrated = parseLegacyPlayers(item);
+    if (migrated) {
+      return migrated as T;
+    }
+
     console.warn("SuperJSON Parse error", e);
     return null;
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function hasLegacyClassIdentifier(value: unknown): boolean {
+  if (Array.isArray(value)) {
+    if (value[0] === "class" && value[1] === "e") {
+      return true;
+    }
+    return value.some(hasLegacyClassIdentifier);
+  }
+
+  if (isRecord(value)) {
+    return Object.values(value).some(hasLegacyClassIdentifier);
+  }
+
+  return false;
+}
+
+// Release 1 minified all registered classes to the name "e". SuperJSON stored
+// that name in local storage and deserialized every player as a LoadoutConfig,
+// so the GUI sent bots as human players. Rebuild the class instances from the
+// stored fields.
+function parseLegacyPlayers(item: string): DraggablePlayer[] | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(item);
+  } catch {
+    return null;
+  }
+
+  if (
+    !isRecord(data) ||
+    !Array.isArray(data.json) ||
+    !isRecord(data.meta) ||
+    !hasLegacyClassIdentifier(data.meta.values)
+  ) {
+    return null;
+  }
+
+  const players: DraggablePlayer[] = [];
+  for (const value of data.json) {
+    if (!isRecord(value)) {
+      return null;
+    }
+
+    const infoData = isRecord(value.info) ? value.info : {};
+    const info =
+      "config" in infoData || "tomlPath" in infoData
+        ? BotInfo.createFrom(infoData)
+        : "skill" in infoData || "name" in infoData
+          ? PsyonixBotInfo.createFrom(infoData)
+          : HumanInfo.createFrom(infoData);
+
+    const overridesData = isRecord(value.overrides) ? value.overrides : {};
+    const loadoutData = isRecord(overridesData.loadout)
+      ? overridesData.loadout
+      : null;
+
+    players.push({
+      ...(value as unknown as DraggablePlayer),
+      info,
+      overrides: {
+        name:
+          typeof overridesData.name === "string" ? overridesData.name : null,
+        loadout: loadoutData ? LoadoutConfig.createFrom(loadoutData) : null,
+        autoStart: overridesData.autoStart !== false,
+      },
+    });
+  }
+
+  return players;
 }
 
 export interface PlayerFieldOverrides {
