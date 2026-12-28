@@ -2,12 +2,9 @@ import defaultLogo from "./assets/rlbot_mono.png";
 import astra from "./assets/rockethost/Astra.webp";
 import chronos from "./assets/rockethost/ChronosV2.1.webp";
 import daizen from "./assets/rockethost/Daizen.webp";
-
 import kiyo from "./assets/rockethost/Kiyo3.1.webp";
 import london from "./assets/rockethost/London.webp";
-
 import ordis from "./assets/rockethost/Ordis.webp";
-
 import wisp from "./assets/rockethost/Wispv2.webp";
 import zeus from "./assets/rockethost/ZeusV3.webp";
 
@@ -18,9 +15,7 @@ const logoGroups: { names: string[]; logo: string }[] = [
   { names: ["Daizen"], logo: daizen },
   { names: ["Kiyo-v2.2", "Kiyo-v3.0", "Kiyo-v4.0"], logo: kiyo },
   { names: ["London"], logo: london },
-
   { names: ["Ordis"], logo: ordis },
-
   { names: ["Wisp"], logo: wisp },
   { names: ["Zeus"], logo: zeus },
 ];
